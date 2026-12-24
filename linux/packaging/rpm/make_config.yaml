@@ -1,4 +1,4 @@
-display_name: FlClash
+display_name: 艾弧VPN
 
 packager: chen08209
 packagerEmail: chen08209@gmail.com
@@ -41,7 +41,7 @@ keywords:
   - Concord
   - Proxy
 
-generic_name: FlClash
+generic_name: 艾弧VPN
 
 group: Applications/Internet
 

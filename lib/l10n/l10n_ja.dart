@@ -1341,7 +1341,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get disclaimerDesc =>
-      'FlClash（以下「本ソフトウェア」）を使用する前に、本声明をよくお読みのうえ十分に理解してください。「同意する」をタップすると、以下の内容を読み理解したことになります。続行しない場合は「終了」をタップしてください。';
+      '艾弧VPN（以下「本ソフトウェア」）を使用する前に、本声明をよくお読みのうえ十分に理解してください。「同意する」をタップすると、以下の内容を読み理解したことになります。続行しない場合は「終了」をタップしてください。';
 
   @override
   String get disclaimerSoftwareTitle => 'ソフトウェアの性質';

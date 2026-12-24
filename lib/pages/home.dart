@@ -25,7 +25,7 @@ class HomePage extends ConsumerWidget {
     // The window is revealed on this frame; under the Windows sidebar
     // material an unpainted body shows black until the next frame lands.
     if (!hasViewSize) {
-      return ColoredBox(color: SurfaceLevel.page.colorOf(context.colorScheme));
+      return const AppBackground(child: SizedBox.expand());
     }
     return HomeBackScopeContainer(
       child: AppSidebarContainer(
@@ -78,9 +78,10 @@ class _HomeShell extends ConsumerWidget {
     final floating = ref.watch(
       appSettingProvider.select((state) => state.floatingNavigationBar),
     );
-    return Surface(
-      color: SurfaceLevel.page.colorOf(context.colorScheme),
-      child: Column(
+    return AppBackground(
+      child: Surface(
+        color: Colors.transparent,
+        child: Column(
         children: [
           Expanded(
             child: Stack(
@@ -146,6 +147,7 @@ class _HomeShell extends ConsumerWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

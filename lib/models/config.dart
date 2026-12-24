@@ -605,8 +605,8 @@ abstract class ThemeProps with _$ThemeProps {
     ColorStyle colorStyle,
     @Default(false) bool pureBlack,
     @Default(false) bool sidebarBlur,
-    @Default(false) bool filledPrefixIcons,
-    @Default(LiquidGlassMode.none)
+    @Default(true) bool filledPrefixIcons,
+    @Default(LiquidGlassMode.ultra)
     @JsonKey(readValue: _readLiquidGlass)
     LiquidGlassMode liquidGlass,
     @Default(TextScale()) TextScale textScale,

@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter, lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
+import 'package:fl_clash/ui/background.dart';
 import 'package:fl_clash/ui/icons/app_glyphs.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/icons/icons.dart';
@@ -620,11 +621,14 @@ class ScaffoldState extends State<Scaffold>
       context,
       isCompactBar(context, isMobileView),
     );
+    final useWallpaper = !_inSheet && widget.backgroundColor == null;
     // Under a sheet the bar drops its actions, so none reads as the sheet's.
     final uncovered = ReverseAnimation(sheetCoverOf(context));
     return ScaffoldBar(
       isCompact: isCompact,
-      backgroundColor: widget.backgroundColor,
+      backgroundColor: useWallpaper
+          ? Colors.transparent
+          : widget.backgroundColor,
       loading: _loadingNotifier,
       listenable: Listenable.merge([_appBarState, _searchCovered]),
       builder: (_) {
@@ -721,7 +725,8 @@ class ScaffoldState extends State<Scaffold>
     final keywords = widget.keywords;
     final header = widget.header;
     final docked = form.dockedSearch;
-    return PrismScaffold(
+    final useWallpaper = !_inSheet && widget.backgroundColor == null;
+    final scaffold = PrismScaffold(
       bar: _buildAppBar(backAction, form),
       body: SortModeScope(sorting: _sorting, child: widget.body),
       headerListenable: keywords,
@@ -758,8 +763,11 @@ class ScaffoldState extends State<Scaffold>
               onCancel: _closeSheet,
             )
           : null,
-      backgroundColor: widget.backgroundColor,
+      backgroundColor: useWallpaper
+          ? Colors.transparent
+          : widget.backgroundColor,
       resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
     );
+    return useWallpaper ? AppBackground(child: scaffold) : scaffold;
   }
 }

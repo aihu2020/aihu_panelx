@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -169,21 +168,10 @@ class _XboardAuthGatePageState extends ConsumerState<XboardAuthGatePage> {
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
       children: [
-        DecoratedBox(
-          decoration: ShapeDecoration(
-            color: colorScheme.primaryContainer,
-            shape: AppShape.all(AppCorner.xl),
-          ),
-          child: SizedBox.square(
-            dimension: 64,
-            child: Center(
-              child: GlyphIcon(
-                AppGlyphs.proxies,
-                size: 32,
-                color: colorScheme.primary,
-              ),
-            ),
-          ),
+        Image.asset(
+          'assets/images/icon.png',
+          width: 76,
+          height: 76,
         ),
         const SizedBox(height: 4),
         Text(
@@ -339,26 +327,29 @@ class _XboardAuthGatePageState extends ConsumerState<XboardAuthGatePage> {
       _AuthMode.forget => strings.resetPassword,
     };
 
-    return Surface(
-      color: SurfaceLevel.page.colorOf(colorScheme),
-      child: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 20,
-                children: [
-                  _buildHeader(context, guestConfig.appDescription),
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: ShapeDecoration(
-                      color: SurfaceLevel.card.colorOf(colorScheme),
-                      shape: AppShape.all(AppCorner.xl),
-                    ),
+    return AppBackground(
+      child: Surface(
+        color: Colors.transparent,
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 20,
+                  children: [
+                    _buildHeader(context, guestConfig.appDescription),
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: ShapeDecoration(
+                        color: SurfaceLevel.card
+                            .colorOf(colorScheme)
+                            .withValues(alpha: 0.88),
+                        shape: AppShape.all(AppCorner.xl),
+                      ),
                     child: Form(
                       key: _formKey,
                       child: Column(
@@ -414,7 +405,8 @@ class _XboardAuthGatePageState extends ConsumerState<XboardAuthGatePage> {
                       ),
                     ),
                   ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

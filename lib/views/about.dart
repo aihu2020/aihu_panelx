@@ -23,8 +23,7 @@ class AboutView extends ConsumerWidget {
   const AboutView({super.key});
 
   static const _contributors = [
-    Contributor(avatar: 'assets/images/avatar/june2.jpg', name: 'June2'),
-    Contributor(avatar: 'assets/images/avatar/arue.jpg', name: 'Arue'),
+    Contributor(avatar: 'assets/images/avatar/aihu.jpg', name: 'AiHu'),
   ];
 
   Future<void> _checkUpdate(BuildContext context, WidgetRef ref) async {
@@ -82,8 +81,8 @@ class AboutView extends ConsumerWidget {
         _buildLinkItem(
           leading: buildLeading(AppGlyphs.send),
           title: 'Telegram',
-          url: 'https://t.me/FlClash',
-          label: 't.me/FlClash',
+          url: 'https://t.me/aihu001',
+          label: 't.me/aihu001',
         ),
       ],
     );
@@ -222,7 +221,6 @@ class _AboutHero extends StatelessWidget {
   });
 
   static const _logoSize = 96.0;
-  static const _logoInset = 14.0;
 
   @override
   Widget build(BuildContext context) {
@@ -234,24 +232,15 @@ class _AboutHero extends StatelessWidget {
         children: [
           _DeveloperModeDetector(
             onEnterDeveloperMode: onEnterDeveloperMode,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: context.raisedSurfaceLevel.colorOf(colorScheme),
-                shape: AppShape.all(AppCorner.fit(_logoSize)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(_logoInset),
-                child: Image.asset(
-                  'assets/images/icon.png',
-                  width: _logoSize - _logoInset * 2,
-                  height: _logoSize - _logoInset * 2,
-                ),
-              ),
+            child: Image.asset(
+              'assets/images/icon.png',
+              width: _logoSize,
+              height: _logoSize,
             ),
           ),
           const SizedBox(height: 20),
           Text(
-            appName,
+            appDisplayName,
             style: AppTextStyle.title2.of(context, emphasized: true),
           ),
           const SizedBox(height: 10),

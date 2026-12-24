@@ -14,6 +14,7 @@ import 'system.dart';
 /// Subscription servers match it in the User-Agent and the Helper accepts a
 /// Core socket only under a directory of this name.
 const appName = 'FlClash';
+const appDisplayName = '艾弧VPN';
 
 /// The status card's glow while su is granted stays off until the card shows
 /// something that needs root again.
@@ -146,7 +147,7 @@ const systemDnsRecordKey = 'system_dns_record';
 const bootRecordKey = 'boot_record';
 const sharedStateKey = 'sharedState';
 const hostCredentialKey = 'host_credential';
-const repository = 'concord-net/FlClash';
+const repository = 'aihu2020/aihu_panelx';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;
 const defaultTestUrl = 'https://www.gstatic.com/generate_204';

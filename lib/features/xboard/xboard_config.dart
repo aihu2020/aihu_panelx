@@ -10,17 +10,17 @@ const xboardRechargeUrl = String.fromEnvironment(
 
 const xboardAppName = String.fromEnvironment(
   'XBOARD_APP_NAME',
-  defaultValue: 'AiHu',
+  defaultValue: '艾弧VPN',
 );
 
 const xboardAppSubtitle = String.fromEnvironment(
   'XBOARD_APP_SUBTITLE',
-  defaultValue: 'AiHu专属高速通道',
+  defaultValue: '艾弧VPN专属高速通道',
 );
 
 const xboardEnableUpstreamUpdate = bool.fromEnvironment(
   'ENABLE_UPSTREAM_UPDATE',
-  defaultValue: false,
+  defaultValue: true,
 );
 
 String normalizeXboardUrl(String raw) {

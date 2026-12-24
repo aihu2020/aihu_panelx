@@ -1,4 +1,4 @@
-display_name: FlClash
+display_name: 艾弧VPN
 package_name: FlClash
 maintainer:
   name: chen08209
@@ -32,7 +32,7 @@ keywords:
   - Concord
   - Proxy
 
-generic_name: FlClash
+generic_name: 艾弧VPN
 
 categories:
   - Network
