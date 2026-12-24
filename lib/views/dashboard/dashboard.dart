@@ -198,9 +198,9 @@ class _FlowDashboard extends ConsumerWidget {
         children: [
           if (loggedIn)
             Padding(
-              padding: EdgeInsets.only(
-                left: DashboardEditBadge.room.left,
-                right: DashboardEditBadge.room.right,
+              padding: EdgeInsetsDirectional.only(
+                start: DashboardEditBadge.room.start,
+                end: DashboardEditBadge.room.end,
                 top: DashboardEditBadge.room.top,
                 bottom: gap,
               ),
@@ -522,9 +522,9 @@ class _MobileDashboard extends ConsumerWidget {
                   children: [
                     if (loggedIn)
                       Padding(
-                        padding: EdgeInsets.only(
-                          left: DashboardEditBadge.room.left,
-                          right: DashboardEditBadge.room.right,
+                        padding: EdgeInsetsDirectional.only(
+                          start: DashboardEditBadge.room.start,
+                          end: DashboardEditBadge.room.end,
                           top: DashboardEditBadge.room.top,
                           bottom: gap,
                         ),
