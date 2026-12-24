@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/xboard/views/shop_view.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/ui/icons/app_glyphs.dart';
 import 'package:fl_clash/views/profiles/edit.dart';
@@ -42,7 +43,7 @@ class Navigation implements NavigationPort {
       NavigationItem(
         glyph: AppGlyphs.profiles,
         label: PageLabel.profiles,
-        builder: (_) => const ProfilesView(),
+        builder: (_) => const XboardShopView(),
       ),
       if (!capturing) requests,
       NavigationItem(

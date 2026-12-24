@@ -1,5 +1,7 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/xboard/views/account_section.dart';
+import 'package:fl_clash/features/xboard/xboard_providers.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -93,10 +95,14 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     final developerMode = ref.watch(
       appSettingProvider.select((state) => state.developerMode),
     );
+    final isLoggedIn = ref.watch(
+      xboardAuthProvider.select((state) => state.isLoggedIn),
+    );
     final navigation = ref
         .watch(moreToolsSelectorStateProvider)
         .navigationItems;
     final items = [
+      if (isLoggedIn) const XboardAccountSection(),
       if (navigation.isNotEmpty)
         generateSection(items: navigation.map(_buildNavigationMenuItem)),
       _getCoreList(),

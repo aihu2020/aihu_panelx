@@ -141,19 +141,26 @@ class ResourcesAction extends _$ResourcesAction {
   /// A resource is read when its turn comes, after the ones before it have
   /// downloaded, so one deleted or refreshed meanwhile is not fetched again.
   Stream<(String, Future<void> Function())> _due() async* {
-    final profiles = ref.read(profilesActionProvider.notifier);
-    for (final id in [
-      for (final profile in ref.read(profilesProvider)) profile.id,
-    ]) {
-      final profile = ref.read(profilesProvider).getProfile(id);
-      if (profile != null &&
-          profile.type == ProfileType.url &&
-          profile.autoUpdate &&
-          (profile.lastUpdateDate
-                  ?.add(profile.autoUpdateDuration)
-                  .isBeforeNow ??
-              true)) {
-        yield (profile.realLabel, () => profiles.updateProfile(profile));
+    if (ref.read(xboardAuthProvider).isLoggedIn) {
+      yield (
+        xboardAppName,
+        () => ref.read(xboardAuthProvider.notifier).syncSubscription(),
+      );
+    } else {
+      final profiles = ref.read(profilesActionProvider.notifier);
+      for (final id in [
+        for (final profile in ref.read(profilesProvider)) profile.id,
+      ]) {
+        final profile = ref.read(profilesProvider).getProfile(id);
+        if (profile != null &&
+            profile.type == ProfileType.url &&
+            profile.autoUpdate &&
+            (profile.lastUpdateDate
+                    ?.add(profile.autoUpdateDuration)
+                    .isBeforeNow ??
+                true)) {
+          yield (profile.realLabel, () => profiles.updateProfile(profile));
+        }
       }
     }
     if (ref.read(patchClashConfigProvider).geoAutoUpdate) {

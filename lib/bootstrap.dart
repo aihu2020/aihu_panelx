@@ -9,6 +9,8 @@ import 'package:fl_clash/common/window.dart';
 import 'package:fl_clash/database/database.dart';
 import 'package:fl_clash/database/migration.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/xboard/xboard_providers.dart';
+import 'package:fl_clash/features/xboard/xboard_storage.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -107,6 +109,7 @@ class Bootstrap {
       await preferences.saveConfig(config);
     }
     final hostCredential = await preferences.getHostCredential();
+    final xboardSession = await xboardStorage.loadSession();
     final appState = AppState(
       brightness: WidgetsBinding.instance.platformDispatcher.platformBrightness,
       version: version,
@@ -124,6 +127,7 @@ class Bootstrap {
         ...appStateOverrides,
         ...configOverrides,
         hostCredentialProvider.overrideWithValue(hostCredential),
+        xboardInitialSessionProvider.overrideWithValue(xboardSession),
       ],
     );
     globalState.container = container;
@@ -192,6 +196,13 @@ class Bootstrap {
     }
     if (!_bootDecision.isDegraded) {
       unawaited(_container.read(resourcesActionProvider.notifier).autoUpdate());
+      if (_container.read(xboardAuthProvider).isLoggedIn) {
+        unawaited(
+          _container
+              .read(xboardAuthProvider.notifier)
+              .refreshAll(syncSubscription: true),
+        );
+      }
     }
     await bootGuard.markRunning();
     unawaited(_container.read(locationPermissionsProvider.notifier).refresh());

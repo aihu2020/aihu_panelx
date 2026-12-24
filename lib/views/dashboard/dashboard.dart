@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/xboard/xboard.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -102,6 +104,15 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
             )
           : null,
       iconActions: [
+        if (!editing &&
+            ref.watch(xboardAuthProvider.select((state) => state.isLoggedIn)))
+          IconButtonData(
+            glyph: AppGlyphs.info,
+            tooltip: XboardStrings.of(context).notices,
+            onPressed: () {
+              unawaited(BaseNavigator.push(context, const XboardNoticesView()));
+            },
+          ),
         if (!editing)
           IconButtonData(
             glyph: AppGlyphs.edit,
@@ -175,28 +186,46 @@ class _FlowDashboard extends ConsumerWidget {
     final saved = ref.watch(
       dashboardStateProvider.select((state) => state.dashboardWidgets),
     );
+    final loggedIn = ref.watch(
+      xboardAuthProvider.select((state) => state.isLoggedIn),
+    );
     final padding = _desktopPaddingOf(context);
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: padding.subtract(DashboardEditBadge.room),
-      child: DashboardFlow(
-        platform: platform,
-        widgets: [
-          for (final widget in saved)
-            if (widget.platforms.contains(platform)) widget,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (loggedIn)
+            Padding(
+              padding: EdgeInsets.only(
+                left: DashboardEditBadge.room.left,
+                right: DashboardEditBadge.room.right,
+                top: DashboardEditBadge.room.top,
+                bottom: gap,
+              ),
+              child: const XboardDashboardHeader(),
+            ),
+          DashboardFlow(
+            platform: platform,
+            widgets: [
+              for (final widget in saved)
+                if (widget.platforms.contains(platform)) widget,
+            ],
+            twoColumns: true,
+            gap: gap,
+            editing: editing,
+            revealPadding: EdgeInsets.only(
+              top: padding.top,
+              bottom: padding.bottom,
+            ),
+            cardBuilder: (widget, {required editing}) => RepaintBoundary(
+              key: cardKeyOf(widget),
+              child: widget.gridCard(gap: gap),
+            ),
+            onDone: onDone,
+          ),
         ],
-        twoColumns: true,
-        gap: gap,
-        editing: editing,
-        revealPadding: EdgeInsets.only(
-          top: padding.top,
-          bottom: padding.bottom,
-        ),
-        cardBuilder: (widget, {required editing}) => RepaintBoundary(
-          key: cardKeyOf(widget),
-          child: widget.gridCard(gap: gap),
-        ),
-        onDone: onDone,
       ),
     );
   }
@@ -467,6 +496,9 @@ class _MobileDashboard extends ConsumerWidget {
     final saved = ref.watch(
       dashboardStateProvider.select((state) => state.dashboardWidgets),
     );
+    final loggedIn = ref.watch(
+      xboardAuthProvider.select((state) => state.isLoggedIn),
+    );
     final top = context.contentTopPadding;
     final bottom = 16 + context.bottomInset;
     return CustomScrollView(
@@ -485,24 +517,39 @@ class _MobileDashboard extends ConsumerWidget {
               // A lazy list estimates the cards it has not laid out from the
               // ones it has; cards this uneven move the scroll end as it goes.
               sliver: SliverToBoxAdapter(
-                child: DashboardFlow(
-                  platform: platform,
-                  widgets: [
-                    for (final widget in saved)
-                      if (widget.platforms.contains(platform)) widget,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (loggedIn)
+                      Padding(
+                        padding: EdgeInsets.only(
+                          left: DashboardEditBadge.room.left,
+                          right: DashboardEditBadge.room.right,
+                          top: DashboardEditBadge.room.top,
+                          bottom: gap,
+                        ),
+                        child: const XboardDashboardHeader(),
+                      ),
+                    DashboardFlow(
+                      platform: platform,
+                      widgets: [
+                        for (final widget in saved)
+                          if (widget.platforms.contains(platform)) widget,
+                      ],
+                      twoColumns: false,
+                      gap: gap,
+                      editing: editing,
+                      revealPadding: EdgeInsets.only(top: top, bottom: bottom),
+                      cardBuilder: (widget, {required editing}) {
+                        final card = RepaintBoundary(
+                          key: cardKeyOf(widget),
+                          child: widget.card,
+                        );
+                        return editing ? card : _OnScreen(child: card);
+                      },
+                      onDone: onDone,
+                    ),
                   ],
-                  twoColumns: false,
-                  gap: gap,
-                  editing: editing,
-                  revealPadding: EdgeInsets.only(top: top, bottom: bottom),
-                  cardBuilder: (widget, {required editing}) {
-                    final card = RepaintBoundary(
-                      key: cardKeyOf(widget),
-                      child: widget.card,
-                    );
-                    return editing ? card : _OnScreen(child: card);
-                  },
-                  onDone: onDone,
                 ),
               ),
             );
