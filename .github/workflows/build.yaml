@@ -62,9 +62,9 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
-      - name: Skip Core build hook for Dart unit tests
+      - name: Skip native build hooks for Dart unit tests
         run: |
-          yq -i '.hooks.user_defines.setup.build_assets = false' pubspec.yaml
+          yq -i '.hooks.user_defines.setup.build_assets = false | .hooks.user_defines.native.build_assets = false' pubspec.yaml
 
       - name: Run Xboard unit tests
         run: flutter test test/features/xboard/xboard_test.dart
