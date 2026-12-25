@@ -445,7 +445,6 @@ class _PlanCheckoutSheetState extends ConsumerState<_PlanCheckoutSheet> {
     XboardStrings strings,
     int balance,
   ) {
-    final colorScheme = context.colorScheme;
     return AppCardBackdrop(
       borderRadius: AppRadius.all(AppCorner.lg),
       padding: const EdgeInsets.all(14),
