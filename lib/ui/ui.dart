@@ -1,6 +1,7 @@
-export 'package:prism_ui/prism_ui.dart';
+export 'package:prism_ui/prism_ui.dart' hide generateGroup, generateSection;
 
 export 'background.dart';
+export 'card_mode.dart';
 export 'delay_color.dart';
 export 'emoji.dart';
 export 'fonts.dart';

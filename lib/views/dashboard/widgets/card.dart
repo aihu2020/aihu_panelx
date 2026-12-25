@@ -51,7 +51,10 @@ class DashboardCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final density = DashboardDensityScope.of(context);
-    final shape = AppShape.all(dashboardCardRadius(density));
+    final radius = dashboardCardRadius(density);
+    final borderRadius = AppRadius.all(radius);
+    final shape = AppShape.all(radius);
+    final mode = CardModeScope.of(context);
     final content = RepaintBoundary(
       child: Padding(
         padding: padding ?? dashboardCardPadding(density),
@@ -59,32 +62,60 @@ class DashboardCard extends StatelessWidget {
       ),
     );
     final onTap = this.onTap;
-    final color = DashboardColors.of(context).card;
-    final card = Container(
-      clipBehavior: clipBehavior,
-      decoration: ShapeDecoration(color: color, shape: shape),
-      foregroundDecoration: side == BorderSide.none
-          ? null
-          : ShapeDecoration(shape: shape.copyWith(side: side)),
-      child: onTap == null
-          ? content
-          : PressSurface(
-              fill: Colors.transparent,
-              shape: shape,
-              onPressed: onTap,
-              childFills: true,
-              child: Semantics(label: semanticLabel, child: content),
-            ),
-    );
-    final shadowed = CustomPaint(
-      painter: _CardShadowPainter(
-        shape: shape,
+    final interactiveContent = onTap == null
+        ? content
+        : PressSurface(
+            fill: Colors.transparent,
+            shape: shape,
+            onPressed: onTap,
+            childFills: true,
+            child: Semantics(label: semanticLabel, child: content),
+          );
+    final Widget shadowed;
+    if (mode == CardMode.liquidGlass) {
+      shadowed = AppCardBackdrop(
+        borderRadius: borderRadius,
+        clipBehavior: clipBehavior,
+        side: side,
         shadows: DashboardShadows.e1(context),
-        opaque: color.a == 1,
-        textDirection: Directionality.of(context),
-      ),
-      child: card,
-    );
+        child: interactiveContent,
+      );
+    } else if (mode == CardMode.frosted) {
+      shadowed = CustomPaint(
+        painter: _CardShadowPainter(
+          shape: shape,
+          shadows: DashboardShadows.e1(context),
+          opaque: false,
+          cutout: true,
+          textDirection: Directionality.of(context),
+        ),
+        child: AppCardBackdrop(
+          borderRadius: borderRadius,
+          clipBehavior: clipBehavior,
+          side: side,
+          child: interactiveContent,
+        ),
+      );
+    } else {
+      final color = DashboardColors.of(context).card;
+      final card = Container(
+        clipBehavior: clipBehavior,
+        decoration: ShapeDecoration(color: color, shape: shape),
+        foregroundDecoration: side == BorderSide.none
+            ? null
+            : ShapeDecoration(shape: shape.copyWith(side: side)),
+        child: interactiveContent,
+      );
+      shadowed = CustomPaint(
+        painter: _CardShadowPainter(
+          shape: shape,
+          shadows: DashboardShadows.e1(context),
+          opaque: color.a == 1,
+          textDirection: Directionality.of(context),
+        ),
+        child: card,
+      );
+    }
     if (onTap != null) {
       return shadowed;
     }
@@ -99,6 +130,7 @@ class _CardShadowPainter extends CustomPainter {
     required this.shape,
     required this.shadows,
     required this.opaque,
+    this.cutout = false,
     required this.textDirection,
   });
 
@@ -107,13 +139,21 @@ class _CardShadowPainter extends CustomPainter {
   final RoundedSuperellipseBorder shape;
   final List<BoxShadow> shadows;
   final bool opaque;
+  final bool cutout;
   final TextDirection textDirection;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     canvas.save();
-    if (opaque) {
+    if (cutout) {
+      canvas.clipPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(rect.inflate(96))
+          ..addPath(shape.getOuterPath(rect, textDirection: textDirection), Offset.zero),
+      );
+    } else if (opaque) {
       final inset = _straightFrom(rect);
       if (inset != null) {
         canvas
@@ -177,6 +217,7 @@ class _CardShadowPainter extends CustomPainter {
       oldDelegate.shape != shape ||
       !listEquals(oldDelegate.shadows, shadows) ||
       oldDelegate.opaque != opaque ||
+      oldDelegate.cutout != cutout ||
       oldDelegate.textDirection != textDirection;
 }
 

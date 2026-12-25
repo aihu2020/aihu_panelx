@@ -342,15 +342,10 @@ class _XboardAuthGatePageState extends ConsumerState<XboardAuthGatePage> {
                   spacing: 20,
                   children: [
                     _buildHeader(context, guestConfig.appDescription),
-                    Container(
+                    AppCardBackdrop(
+                      borderRadius: AppRadius.all(AppCorner.xl),
                       padding: const EdgeInsets.all(20),
-                      decoration: ShapeDecoration(
-                        color: SurfaceLevel.card
-                            .colorOf(colorScheme)
-                            .withValues(alpha: 0.88),
-                        shape: AppShape.all(AppCorner.xl),
-                      ),
-                    child: Form(
+                      child: Form(
                       key: _formKey,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,

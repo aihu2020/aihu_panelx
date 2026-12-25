@@ -532,6 +532,9 @@ _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
         _readLiquidGlass(json, 'liquidGlass'),
       ) ??
       LiquidGlassMode.ultra,
+  cardMode:
+      $enumDecodeNullable(_$CardModeEnumMap, json['cardMode']) ??
+      CardMode.frosted,
   textScale: json['textScale'] == null
       ? const TextScale()
       : TextScale.fromJson(json['textScale'] as Map<String, dynamic>),
@@ -548,6 +551,7 @@ Map<String, dynamic> _$ThemePropsToJson(_ThemeProps instance) =>
       'sidebarBlur': instance.sidebarBlur,
       'filledPrefixIcons': instance.filledPrefixIcons,
       'liquidGlass': _$LiquidGlassModeEnumMap[instance.liquidGlass]!,
+      'cardMode': _$CardModeEnumMap[instance.cardMode]!,
       'textScale': instance.textScale,
       'systemFontFamily': instance.fontFamily,
     };
@@ -569,6 +573,12 @@ const _$LiquidGlassModeEnumMap = {
   LiquidGlassMode.none: 'none',
   LiquidGlassMode.standard: 'standard',
   LiquidGlassMode.ultra: 'ultra',
+};
+
+const _$CardModeEnumMap = {
+  CardMode.frosted: 'frosted',
+  CardMode.original: 'original',
+  CardMode.liquidGlass: 'liquidGlass',
 };
 
 _TailscaleInbound _$TailscaleInboundFromJson(Map<String, dynamic> json) =>

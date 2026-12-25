@@ -357,8 +357,8 @@ void main() {
     expect(surfaceOf(tester, 'G0').shadows, isNull);
   });
 
-  testWidgets('the cover behind an unfolded header takes the page color of a '
-      'new theme', (tester) async {
+  testWidgets('an unfolded header follows theme brightness without painting an '
+      'opaque cover over the wallpaper', (tester) async {
     final brightness = ValueNotifier(Brightness.light);
     addTearDown(brightness.dispose);
     await pumpList(tester, brightness: brightness);
@@ -371,33 +371,16 @@ void main() {
       matching: find.byType(PinnedHeaderSliver),
     );
     final context = tester.element(header);
-    final cover = tester.widget<ColoredBox>(
-      find.descendant(of: header, matching: find.byType(ColoredBox)).first,
-    );
     expect(context.colorScheme.brightness, Brightness.dark);
-    expect(cover.color, context.surfaceLevel.colorOf(context.colorScheme));
+    expect(
+      find.descendant(of: header, matching: find.byType(ColoredBox)),
+      findsNothing,
+    );
   });
 
-  testWidgets('a folded header paints nothing under itself: no cover for rows '
-      'it has not got, no card fill over the box of the same color', (
-    tester,
-  ) async {
+  testWidgets('a folded or unfolded header keeps a transparent inner card over '
+      'its outer surface', (tester) async {
     await pumpList(tester, unfoldSet: const {'G1'});
-    List<Widget> layersOf(String groupName) => tester
-        .widget<Stack>(
-          find
-              .descendant(
-                of: find.ancestor(
-                  of: headerOf(groupName),
-                  matching: find.byType(PinnedHeaderSliver),
-                ),
-                matching: find.byType(Stack),
-              )
-              .first,
-        )
-        .children;
-    expect(layersOf('G0'), hasLength(1));
-    expect(layersOf('G1'), hasLength(2));
 
     for (final groupName in ['G0', 'G1']) {
       final card = tester.widget<CardSurface>(
@@ -409,12 +392,8 @@ void main() {
             .first,
       );
       expect(card.fill.a, 0);
-      expect(surfaceOf(tester, groupName).color!.a, 1);
+      expect(surfaceOf(tester, groupName).color!.a, greaterThan(0));
     }
-
-    await tester.tap(find.text('G1'));
-    await tester.pumpAndSettle();
-    expect(layersOf('G1'), hasLength(1));
   });
 
   testWidgets('the last row sits as far from the bottom of its group card as '

@@ -21,7 +21,13 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
   final fontFamily = ref.watch(
     themeSettingProvider.select((state) => state.fontFamily),
   );
-  final colorScheme = ref.watch(genColorSchemeProvider(brightness));
+  final cardMode = ref.watch(
+    themeSettingProvider.select((state) => state.cardMode),
+  );
+  final colorScheme = applyCardModeColorScheme(
+    ref.watch(genColorSchemeProvider(brightness)),
+    cardMode,
+  );
   final locales = [
     ?getLocaleForString(locale),
     ...WidgetsBinding.instance.platformDispatcher.locales,
@@ -29,6 +35,7 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
   final inputs = (
     platform: defaultTargetPlatform,
     fontFamily: fontFamily,
+    cardMode: cardMode,
     colorScheme: colorScheme,
     locales: locales.join(','),
   );
@@ -119,6 +126,9 @@ class AppViewScope extends ConsumerWidget {
     final filledPrefixIcons = ref.watch(
       themeSettingProvider.select((state) => state.filledPrefixIcons),
     );
+    final cardMode = ref.watch(
+      themeSettingProvider.select((state) => state.cardMode),
+    );
     return ViewScope(
       size: size,
       isMobile: isMobile,
@@ -127,9 +137,12 @@ class AppViewScope extends ConsumerWidget {
         version: ref.watch(versionProvider),
         isMobileView: isMobile,
       ),
-      child: ListLeadingStyle(
-        toneOf: filledPrefixIcons ? glyphToneOf : null,
-        child: child,
+      child: CardModeScope(
+        mode: cardMode,
+        child: ListLeadingStyle(
+          toneOf: filledPrefixIcons ? glyphToneOf : null,
+          child: child,
+        ),
       ),
     );
   }

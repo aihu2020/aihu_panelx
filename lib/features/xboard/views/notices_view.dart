@@ -140,12 +140,9 @@ class _NoticeCard extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final body = stripHtmlTags(notice.content);
     final date = notice.displayDate?.show;
-    return Container(
+    return AppCardBackdrop(
+      borderRadius: AppRadius.all(AppCorner.lg),
       padding: const EdgeInsets.all(16),
-      decoration: ShapeDecoration(
-        color: SurfaceLevel.card.colorOf(colorScheme),
-        shape: AppShape.all(AppCorner.lg),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,

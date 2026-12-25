@@ -382,10 +382,11 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
       if (unfolded) {
         _rowExtent = extent;
       }
+      final cardMode = CardModeScope.of(context);
       rows = UnfoldSliver(
         motion: _controller,
         unfoldingExtent: unfoldingExtent,
-        reach: AppCorner.xl.ap(context),
+        reach: cardMode == CardMode.original ? AppCorner.xl.ap(context) : 0,
         decoration: ShapeDecoration(
           color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
           shape: AppShape.vertical(
@@ -445,7 +446,7 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
     final groupExtent =
         listHeaderHeight +
         (coversRows ? _rowsExtent(rowCount, getRowExtent(widget.cardType)) : 0);
-    (double, double, double, Color)? headerState;
+    (double, double)? headerState;
     Widget? group;
     return SliverLayoutBuilder(
       builder: (context, constraints) {
@@ -457,12 +458,7 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
             : 0.0;
         final state = beyondCache
             ? null
-            : (
-                fraction(under),
-                fraction(min(under, rowsExtent - under)),
-                isExpand ? constraints.overlap : 0.0,
-                context.surfaceLevel.colorOf(context.colorScheme),
-              );
+            : (fraction(under), fraction(min(under, rowsExtent - under)));
         if (group != null && state == headerState) {
           return group!;
         }
@@ -474,24 +470,9 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
                   padding: EdgeInsets.only(bottom: groupExtent + widget.gap),
                 );
         }
-        final (floating, lift, cover, pageColor) = state;
+        final (floating, lift) = state;
         return group = withHeader(
-          RepaintBoundary(
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                if (coversRows)
-                  Positioned(
-                    top: -cover,
-                    left: 0,
-                    right: 0,
-                    height: cover + listHeaderHeight / 2,
-                    child: ColoredBox(color: pageColor),
-                  ),
-                buildHeader(floating: floating, lift: lift),
-              ],
-            ),
-          ),
+          RepaintBoundary(child: buildHeader(floating: floating, lift: lift)),
         );
       },
     );
@@ -584,9 +565,16 @@ class ListHeader extends ConsumerWidget {
         onChange(groupName);
       },
     );
+    final cardMode = CardModeScope.of(context);
+    final rawColor = level.colorOf(colorScheme);
+    final fillColor = switch (cardMode) {
+      CardMode.original => rawColor,
+      CardMode.frosted => rawColor.withValues(alpha: 0.70),
+      CardMode.liquidGlass => rawColor.withValues(alpha: 0.52),
+    };
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: level.colorOf(colorScheme),
+        color: fillColor,
         shape: AppShape.vertical(
           top: radius,
           bottom: unfolded ? radius * floating : radius,

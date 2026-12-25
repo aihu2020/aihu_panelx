@@ -93,7 +93,6 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     final gap = cardSpacingOf(context, ref.watch(viewModeProvider));
     final appLocalizations = context.appLocalizations;
     return Scaffold(
-      backgroundColor: DashboardColors.of(context).page,
       title: appLocalizations.dashboard,
       statusActions: [if (!editing) const LiveStatusButton()],
       confirmationAction: editing

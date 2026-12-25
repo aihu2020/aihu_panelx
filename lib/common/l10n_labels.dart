@@ -1,4 +1,5 @@
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/ui/card_mode.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/color.dart';
 
@@ -131,6 +132,17 @@ extension ColorStyleL10n on ColorStyle {
       ColorStyle.tinted => appLocalizations.tintedStyle,
       ColorStyle.soft => appLocalizations.softStyle,
       ColorStyle.monochrome => appLocalizations.monochromeScheme,
+    };
+  }
+}
+
+extension CardModeL10n on CardMode {
+  String get label {
+    final appLocalizations = currentAppLocalizations;
+    return switch (this) {
+      CardMode.frosted => appLocalizations.cardModeFrosted,
+      CardMode.original => appLocalizations.cardModeOriginal,
+      CardMode.liquidGlass => appLocalizations.liquidGlass,
     };
   }
 }

@@ -40,7 +40,7 @@ Future<void> ensurePackagingTools(ReleaseOs os, ReleaseArch arch) async {
 const _linuxPackages = [
   ['ninja-build', 'libgtk-3-dev'],
   ['libsecret-1-dev'],
-  ['rpm', 'patchelf'],
+  ['patchelf'],
   ['libfuse2'],
 ];
 

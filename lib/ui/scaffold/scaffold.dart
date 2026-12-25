@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:fl_clash/ui/background.dart';
+import 'package:fl_clash/ui/card_mode.dart';
 import 'package:fl_clash/ui/icons/app_glyphs.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/icons/icons.dart';
@@ -768,6 +769,12 @@ class ScaffoldState extends State<Scaffold>
           : widget.backgroundColor,
       resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
     );
-    return useWallpaper ? AppBackground(child: scaffold) : scaffold;
+    final result = useWallpaper ? AppBackground(child: scaffold) : scaffold;
+    if (useWallpaper &&
+        CardModeScope.of(context) == CardMode.liquidGlass &&
+        !LiquidGlassScope.of(context)) {
+      return LiquidGlassHost(enabled: true, child: result);
+    }
+    return result;
   }
 }

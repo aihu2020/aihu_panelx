@@ -123,12 +123,9 @@ class _WalletRechargeCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = XboardStrings.of(context);
     final colorScheme = context.colorScheme;
-    return Container(
+    return AppCardBackdrop(
+      borderRadius: AppRadius.all(AppCorner.xl),
       padding: const EdgeInsets.all(16),
-      decoration: ShapeDecoration(
-        color: SurfaceLevel.card.colorOf(colorScheme),
-        shape: AppShape.all(AppCorner.xl),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
@@ -273,12 +270,9 @@ class _PlanCard extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final lowest = plan.lowestPrice;
     final description = stripHtmlTags(plan.content);
-    return Container(
+    return AppCardBackdrop(
+      borderRadius: AppRadius.all(AppCorner.xl),
       padding: const EdgeInsets.all(16),
-      decoration: ShapeDecoration(
-        color: SurfaceLevel.card.colorOf(colorScheme),
-        shape: AppShape.all(AppCorner.xl),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,
@@ -452,12 +446,9 @@ class _PlanCheckoutSheetState extends ConsumerState<_PlanCheckoutSheet> {
     int balance,
   ) {
     final colorScheme = context.colorScheme;
-    return Container(
+    return AppCardBackdrop(
+      borderRadius: AppRadius.all(AppCorner.lg),
       padding: const EdgeInsets.all(14),
-      decoration: ShapeDecoration(
-        color: SurfaceLevel.card.colorOf(colorScheme),
-        shape: AppShape.all(AppCorner.lg),
-      ),
       child: Column(
         spacing: 8,
         children: [
@@ -657,12 +648,9 @@ class _OrderCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = XboardStrings.of(context);
     final colorScheme = context.colorScheme;
-    return Container(
+    return AppCardBackdrop(
+      borderRadius: AppRadius.all(AppCorner.lg),
       padding: const EdgeInsets.all(14),
-      decoration: ShapeDecoration(
-        color: SurfaceLevel.card.colorOf(colorScheme),
-        shape: AppShape.all(AppCorner.lg),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 6,

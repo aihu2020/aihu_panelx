@@ -576,7 +576,9 @@ class _FadeTabPageState extends State<_FadeTabPage> {
         mode: SnapshotMode.permissive,
         autoresize: true,
         child: LiquidGlassHost(
-          enabled: LiquidGlassScope.of(context),
+          enabled:
+              LiquidGlassScope.of(context) ||
+              CardModeScope.of(context) == CardMode.liquidGlass,
           child: widget.child,
         ),
       ),

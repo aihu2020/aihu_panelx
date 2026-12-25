@@ -40,6 +40,8 @@ class ThemeView extends StatelessWidget {
           const SizedBox(height: infoSectionSpacing),
           const _LiquidGlassItem(),
           const SizedBox(height: infoSectionSpacing),
+          const _CardModeItem(),
+          const SizedBox(height: infoSectionSpacing),
           if (system.isMacOS || system.isWindows) ...const [
             _SidebarBlurItem(),
             SizedBox(height: infoSectionSpacing),
@@ -293,6 +295,144 @@ class _LiquidGlassItem extends ConsumerWidget {
             .read(themeSettingProvider.notifier)
             .update((state) => state.copyWith(liquidGlass: value));
       },
+    );
+  }
+}
+
+class _CardModeItem extends ConsumerWidget {
+  const _CardModeItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    final mode = ref.watch(
+      themeSettingProvider.select((state) => state.cardMode),
+    );
+    final colorScheme = ref.watch(
+      genColorSchemeProvider(context.colorScheme.brightness),
+    );
+    return PreviewChoiceGroup<CardMode>(
+      info: Info(label: appLocalizations.cardMode, glyph: AppGlyphs.layers),
+      value: mode,
+      choices: [
+        PreviewChoice(
+          value: CardMode.frosted,
+          label: appLocalizations.cardModeFrosted,
+          pictogram: _CardModeThumb(
+            colorScheme: colorScheme,
+            mode: CardMode.frosted,
+          ),
+        ),
+        PreviewChoice(
+          value: CardMode.original,
+          label: appLocalizations.cardModeOriginal,
+          pictogram: _CardModeThumb(
+            colorScheme: colorScheme,
+            mode: CardMode.original,
+          ),
+        ),
+        PreviewChoice(
+          value: CardMode.liquidGlass,
+          label: appLocalizations.liquidGlass,
+          pictogram: _CardModeThumb(
+            colorScheme: colorScheme,
+            mode: CardMode.liquidGlass,
+          ),
+        ),
+      ],
+      onChanged: (value) {
+        ref
+            .read(themeSettingProvider.notifier)
+            .update((state) => state.copyWith(cardMode: value));
+      },
+    );
+  }
+}
+
+class _CardModeThumb extends StatelessWidget {
+  const _CardModeThumb({required this.colorScheme, required this.mode});
+
+  final ColorScheme colorScheme;
+  final CardMode mode;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = colorScheme.brightness == Brightness.dark;
+    final baseCard = SurfaceLevel.card.colorOf(colorScheme);
+    final cardColor = switch (mode) {
+      CardMode.original => baseCard,
+      CardMode.frosted => baseCard.withValues(alpha: 0.70),
+      CardMode.liquidGlass => baseCard.withValues(alpha: 0.45),
+    };
+    final rim = switch (mode) {
+      CardMode.original => BorderSide.none,
+      CardMode.frosted => BorderSide(
+        color: Colors.white.withValues(alpha: dark ? 0.22 : 0.65),
+        width: 0.75,
+      ),
+      CardMode.liquidGlass => BorderSide(
+        color: Colors.white.withValues(alpha: dark ? 0.45 : 0.9),
+        width: 1.0,
+      ),
+    };
+    return SizedBox(
+      width: 44,
+      height: 30,
+      child: ClipRSuperellipse(
+        borderRadius: AppRadius.sm,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                colorScheme.primary.withValues(alpha: dark ? 0.45 : 0.55),
+                colorScheme.tertiary.withValues(alpha: dark ? 0.35 : 0.45),
+              ],
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(5),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: cardColor,
+                shape: AppShape.xs.copyWith(side: rim),
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 3,
+                    children: [
+                      Container(
+                        width: 18,
+                        height: 3,
+                        decoration: ShapeDecoration(
+                          color: colorScheme.onSurface.withValues(alpha: 0.65),
+                          shape: AppShape.full,
+                        ),
+                      ),
+                      Container(
+                        width: 12,
+                        height: 2.5,
+                        decoration: ShapeDecoration(
+                          color: colorScheme.onSurfaceVariant.withValues(
+                            alpha: 0.5,
+                          ),
+                          shape: AppShape.full,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -204,13 +204,29 @@ class RenderUnfoldSliver extends RenderProxySliver {
     final top = offset.translate(0, -constraints.scrollOffset);
     final width = constraints.crossAxisExtent;
     if (_motion.isCompleted) {
-      _clipLayer.layer = null;
-      painter.paint(
-        context.canvas,
-        top,
-        _configuration.copyWith(size: Size(width, geometry!.scrollExtent)),
-      );
-      context.paintChild(child, offset);
+      final overlap = max(0.0, constraints.overlap);
+      void paintBody(PaintingContext context, Offset paintOffset) {
+        painter.paint(
+          context.canvas,
+          paintOffset.translate(0, -constraints.scrollOffset),
+          _configuration.copyWith(size: Size(width, geometry!.scrollExtent)),
+        );
+        context.paintChild(child, paintOffset);
+      }
+
+      if (overlap > 0) {
+        final clipHeight = max(0.0, geometry!.paintExtent - overlap);
+        _clipLayer.layer = context.pushClipRect(
+          needsCompositing,
+          offset,
+          Rect.fromLTWH(0, overlap, width, clipHeight),
+          paintBody,
+          oldLayer: _clipLayer.layer,
+        );
+      } else {
+        _clipLayer.layer = null;
+        paintBody(context, offset);
+      }
       return;
     }
     final shown = _shown;

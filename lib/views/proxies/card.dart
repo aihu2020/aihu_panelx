@@ -190,6 +190,16 @@ class ProxyCard extends ConsumerWidget {
             (profile) => profile?.type == ProfileType.custom,
           ),
         );
+        final cardMode = CardModeScope.of(context);
+        final nestedFill =
+            context.surfaceLevel != SurfaceLevel.page &&
+                cardMode != CardMode.original
+            ? context.raisedSurfaceLevel
+                  .colorOf(context.colorScheme)
+                  .withValues(
+                    alpha: cardMode == CardMode.frosted ? 0.68 : 0.48,
+                  )
+            : null;
         return ContextMenuRegion(
           menuItems: _menuItems(
             context,
@@ -202,6 +212,7 @@ class ProxyCard extends ConsumerWidget {
             radius: AppCorner.lg,
             enterActionsOnRight: true,
             key: key,
+            fill: nestedFill,
             onPressed: () => _handleSelect(ref),
             isSelected: inUse,
             padding: const EdgeInsets.symmetric(horizontal: 12),

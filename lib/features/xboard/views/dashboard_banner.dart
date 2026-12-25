@@ -41,12 +41,9 @@ class XboardDashboardHeader extends ConsumerWidget {
       spacing: 10,
       children: [
         const XboardNoticeBanner(),
-        Container(
+        AppCardBackdrop(
+          borderRadius: AppRadius.all(AppCorner.lg),
           padding: const EdgeInsets.all(16),
-          decoration: ShapeDecoration(
-            color: SurfaceLevel.card.colorOf(colorScheme),
-            shape: AppShape.all(AppCorner.lg),
-          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

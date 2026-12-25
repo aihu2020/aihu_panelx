@@ -114,13 +114,16 @@ jobs:
         include:
           - platform: android
             os: ubuntu-latest
+            arch: arm64
           - platform: windows
             os: windows-2022
             arch: amd64
+            targets: exe
             flutter-channel: master
           - platform: linux
             os: ubuntu-22.04
             arch: amd64
+            targets: appimage
           - platform: macos
             os: macos-latest
             arch: arm64
@@ -246,7 +249,7 @@ jobs:
         if: steps.filter.outputs.run == 'true'
         env:
           ANDROID_NDK_HOME: ${{ steps.build-ndk.outputs.ndk-path }}
-        run: dart tool/package.dart ${{ matrix.platform }} ${{ matrix.platform == 'macos' && format('--arch {0}', matrix.arch) || '' }} ${{ env.IS_STABLE == 'true' && '--env stable' || '' }} -v
+        run: dart tool/package.dart ${{ matrix.platform }} ${{ (matrix.platform == 'macos' || matrix.platform == 'android') && format('--arch {0}', matrix.arch) || '' }} ${{ matrix.targets && format('--targets {0}', matrix.targets) || '' }} ${{ env.IS_STABLE == 'true' && '--env stable' || '' }} -v
 
       - name: Upload artifact
         if: steps.filter.outputs.run == 'true'
@@ -298,10 +301,28 @@ jobs:
       - name: Merge manifests
         run: dart run tool/package.dart merge artifacts/* --out dist
 
+      - name: Extract release notes
+        id: notes
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          awk -v tag="$TAG" '
+            $0 ~ "^## " tag "([[:space:]]|$)" { found=1; next }
+            /^## / && found { exit }
+            found { print }
+          ' CHANGELOG.md > release_notes.md
+          if [[ -s release_notes.md ]]; then
+            echo "has_notes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_notes=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: ./dist/*
-          generate_release_notes: true
+          body_path: ${{ steps.notes.outputs.has_notes == 'true' && 'release_notes.md' || '' }}
+          generate_release_notes: ${{ steps.notes.outputs.has_notes != 'true' }}
           prerelease: ${{ env.IS_STABLE != 'true' }}
           make_latest: ${{ env.IS_STABLE == 'true' }}

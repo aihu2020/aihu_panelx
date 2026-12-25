@@ -119,9 +119,9 @@ hooks:
   test('packages every format of a platform by default', () {
     expect(package.defaultTargets, {
       ReleaseOs.android: ['apk'],
-      ReleaseOs.linux: ['deb', 'appimage', 'rpm'],
+      ReleaseOs.linux: ['appimage'],
       ReleaseOs.macos: ['dmg'],
-      ReleaseOs.windows: ['exe', 'zip'],
+      ReleaseOs.windows: ['exe'],
     });
   });
 
