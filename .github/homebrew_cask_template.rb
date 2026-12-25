@@ -10,7 +10,7 @@ cask "flclash" do
     url "https://github.com/concord-net/FlClash/releases/download/v#{version}/AiHuVPN-#{version}-macos-#{arch}.dmg"
   end
 
-  name "FlClash"
+  name "艾弧VPN"
   desc "Multi-platform proxy client based on the Concord core"
   homepage "https://github.com/concord-net/FlClash"
 
@@ -21,12 +21,12 @@ cask "flclash" do
 
   depends_on :macos
 
-  app "FlClash.app"
+  app "艾弧VPN.app"
 
   postflight_steps do
     run "/usr/bin/xattr",
-        args:           ["-rd", "com.apple.quarantine", "{{appdir}}/FlClash.app"],
-        writable_paths: ["FlClash.app"],
+        args:           ["-rd", "com.apple.quarantine", "{{appdir}}/艾弧VPN.app"],
+        writable_paths: ["艾弧VPN.app"],
         writable_base:  :appdir
   end
 
