@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.2 (2026-12-25)
+
+**构建与打包**
+
+- **打包** 将各平台发行包及校验文件命名前缀统一由 `FlClash` 更改为 `AiHuVPN`（例如 `AiHuVPN-1.0.2-android-arm64.apk`、`AiHuVPN-1.0.2-windows-amd64-setup.exe`、`AiHuVPN-1.0.2-macos-arm64.dmg`、`AiHuVPN-1.0.2-linux-amd64.AppImage` 及 `AiHuVPN-1.0.2-SHA256SUMS`），并同步应用内自动更新器匹配规则
+
 ## v1.0.1 (2026-12-25)
 
 **新特性**
