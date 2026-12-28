@@ -622,7 +622,6 @@ class ScaffoldState extends State<Scaffold>
       context,
       isCompactBar(context, isMobileView),
     );
-    final useWallpaper = !_inSheet && widget.backgroundColor == null;
     // Under a sheet the bar drops its actions, so none reads as the sheet's.
     final uncovered = ReverseAnimation(sheetCoverOf(context));
     return ScaffoldBar(
