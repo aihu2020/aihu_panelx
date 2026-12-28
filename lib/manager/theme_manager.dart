@@ -137,11 +137,13 @@ class AppViewScope extends ConsumerWidget {
         version: ref.watch(versionProvider),
         isMobileView: isMobile,
       ),
-      child: CardModeScope(
-        mode: cardMode,
-        child: ListLeadingStyle(
-          toneOf: filledPrefixIcons ? glyphToneOf : null,
-          child: child,
+      child: SmoothWheelScope(
+        child: CardModeScope(
+          mode: cardMode,
+          child: ListLeadingStyle(
+            toneOf: filledPrefixIcons ? glyphToneOf : null,
+            child: child,
+          ),
         ),
       ),
     );

@@ -766,10 +766,14 @@ class ScaffoldState extends State<Scaffold>
           : widget.backgroundColor,
       resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
     );
-    final result = useWallpaper ? AppBackground(child: scaffold) : scaffold;
-    if (useWallpaper &&
+    final needsLocalGlassHost =
+        useWallpaper &&
         CardModeScope.of(context) == CardMode.liquidGlass &&
-        !LiquidGlassScope.of(context)) {
+        !LiquidGlassScope.of(context);
+    final result = useWallpaper
+        ? AppBackground(opaque: needsLocalGlassHost, child: scaffold)
+        : scaffold;
+    if (needsLocalGlassHost) {
       return LiquidGlassHost(enabled: true, child: result);
     }
     return result;

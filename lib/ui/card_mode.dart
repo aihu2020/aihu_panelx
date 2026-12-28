@@ -1,5 +1,7 @@
-import 'dart:ui' show ImageFilter;
+import 'dart:ui' as ui;
 
+import 'package:fl_clash/ui/background.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart'
     hide generateGroup, generateSection;
@@ -11,7 +13,6 @@ enum CardMode { frosted, original, liquidGlass }
 
 const _frostedCardOpacity = 0.70;
 const _liquidGlassCardOpacity = 0.52;
-const _frostedBlurSigma = 16.0;
 const _cardGlassGroup = Object();
 
 class CardModeScope extends InheritedWidget {
@@ -135,20 +136,10 @@ class AppCardBackdrop extends StatelessWidget {
             ? _frostedBorderSide(colorScheme)
             : BorderSide.none;
         final backdrop = Positioned.fill(
-          child: ClipRSuperellipse(
+          child: _FrostedBackdrop(
             borderRadius: borderRadius,
-            child: BackdropFilter(
-              filter: ImageFilter.blur(
-                sigmaX: _frostedBlurSigma,
-                sigmaY: _frostedBlurSigma,
-              ),
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: fill,
-                  shape: shape.copyWith(side: border),
-                ),
-              ),
-            ),
+            color: fill,
+            side: border,
           ),
         );
         return Stack(
@@ -189,23 +180,26 @@ class _AppCardGroup extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final radius = AppRadius.all(AppCorner.listGroup);
     if (mode == CardMode.frosted) {
-      return DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: ShapeDecoration(
-          shape: AppShape.all(
-            AppCorner.listGroup,
-          ).copyWith(side: _frostedBorderSide(colorScheme)),
-        ),
-        child: ClipRSuperellipse(
-          borderRadius: radius,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(
-              sigmaX: _frostedBlurSigma,
-              sigmaY: _frostedBlurSigma,
+      return Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Positioned.fill(
+            child: _FrostedBackdrop(
+              borderRadius: radius,
+              color: Colors.transparent,
+              side: BorderSide.none,
+            ),
+          ),
+          DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: ShapeDecoration(
+              shape: AppShape.all(
+                AppCorner.listGroup,
+              ).copyWith(side: _frostedBorderSide(colorScheme)),
             ),
             child: child,
           ),
-        ),
+        ],
       );
     }
     return Stack(
@@ -229,6 +223,311 @@ class _AppCardGroup extends StatelessWidget {
       ],
     );
   }
+}
+
+class _FrostedBackdrop extends LeafRenderObjectWidget {
+  const _FrostedBackdrop({
+    required this.borderRadius,
+    required this.color,
+    required this.side,
+  });
+
+  final BorderRadius borderRadius;
+  final Color color;
+  final BorderSide side;
+
+  @override
+  _RenderFrostedBackdrop createRenderObject(BuildContext context) =>
+      _RenderFrostedBackdrop(
+        borderRadius: borderRadius,
+        color: color,
+        side: side,
+        textDirection: Directionality.of(context),
+      );
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderFrostedBackdrop renderObject,
+  ) {
+    renderObject
+      ..borderRadius = borderRadius
+      ..color = color
+      ..side = side
+      ..textDirection = Directionality.of(context);
+  }
+}
+
+class _RenderFrostedBackdrop extends RenderBox {
+  _RenderFrostedBackdrop({
+    required BorderRadius borderRadius,
+    required Color color,
+    required BorderSide side,
+    required TextDirection textDirection,
+  }) : _borderRadius = borderRadius,
+       _color = color,
+       _side = side,
+       _textDirection = textDirection;
+
+  final _layer = LayerHandle<_FrostedBackdropLayer>();
+
+  BorderRadius _borderRadius;
+  set borderRadius(BorderRadius value) {
+    if (_borderRadius == value) {
+      return;
+    }
+    _borderRadius = value;
+    markNeedsPaint();
+  }
+
+  Color _color;
+  set color(Color value) {
+    if (_color == value) {
+      return;
+    }
+    _color = value;
+    markNeedsPaint();
+  }
+
+  BorderSide _side;
+  set side(BorderSide value) {
+    if (_side == value) {
+      return;
+    }
+    _side = value;
+    markNeedsPaint();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (_textDirection == value) {
+      return;
+    }
+    _textDirection = value;
+    markNeedsPaint();
+  }
+
+  @override
+  bool get sizedByParent => true;
+
+  @override
+  bool get alwaysNeedsCompositing => true;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (size.isEmpty) {
+      _layer.layer = null;
+      return;
+    }
+    final rect = offset & size;
+    var layer = _layer.layer;
+    if (layer == null || layer.canvasBounds != rect) {
+      layer = _FrostedBackdropLayer(rect);
+      _layer.layer = layer;
+    }
+    layer
+      ..borderRadius = _borderRadius
+      ..color = _color
+      ..side = _side
+      ..textDirection = _textDirection;
+    context.addLayer(layer);
+  }
+
+  @override
+  void dispose() {
+    _layer.layer = null;
+    super.dispose();
+  }
+}
+
+class _FrostedBackdropLayer extends PictureLayer {
+  _FrostedBackdropLayer(super.canvasBounds);
+
+  BorderRadius borderRadius = BorderRadius.zero;
+  Color color = Colors.transparent;
+  BorderSide side = BorderSide.none;
+  TextDirection textDirection = TextDirection.ltr;
+
+  ui.Image? _blurredClone;
+  Size _lastBgSize = Size.zero;
+  Matrix4? _lastToBg;
+  BorderRadius? _lastBorderRadius;
+  Color? _lastColor;
+  BorderSide? _lastSide;
+  TextDirection? _lastTextDirection;
+  bool _hasBlurred = false;
+
+  @override
+  bool get alwaysNeedsAddToScene => true;
+
+  @override
+  void addToScene(ui.SceneBuilder builder) {
+    _syncPicture();
+    super.addToScene(builder);
+  }
+
+  @override
+  void dispose() {
+    _blurredClone?.dispose();
+    _blurredClone = null;
+    super.dispose();
+  }
+
+  (AppBackgroundLayer, Matrix4)? _findBackground() {
+    var toBg = Matrix4.identity();
+    for (var current = parent; current != null; current = current.parent) {
+      if (current is AppBackgroundLayer) {
+        return (current, toBg);
+      }
+      final transform = _layerTransform(current);
+      if (transform != null) {
+        toBg = transform.clone()..multiply(toBg);
+      }
+    }
+    return null;
+  }
+
+  bool _sameStyle() =>
+      _lastBorderRadius == borderRadius &&
+      _lastColor == color &&
+      _lastSide == side &&
+      _lastTextDirection == textDirection;
+
+  void _syncPicture() {
+    final found = _findBackground();
+    if (found == null) {
+      if (picture != null && _sameStyle() && (_hasBlurred || _lastToBg == null)) {
+        return;
+      }
+      _blurredClone?.dispose();
+      _blurredClone = null;
+      _lastToBg = null;
+      _lastBgSize = Size.zero;
+      _hasBlurred = false;
+      _recordAndStore(blurred: null, bgSize: Size.zero, toBg: null);
+      return;
+    }
+    final (bgLayer, toBg) = found;
+    final bgSize = bgLayer.backgroundSize;
+    final nextImage = bgLayer.blurredImage;
+    final sameImage =
+        (nextImage == null && _blurredClone == null) ||
+        (nextImage != null &&
+            _blurredClone != null &&
+            _blurredClone!.isCloneOf(nextImage));
+    if (picture != null &&
+        sameImage &&
+        _sameStyle() &&
+        _lastBgSize == bgSize &&
+        _matrixEquals(_lastToBg, toBg)) {
+      return;
+    }
+    if (!sameImage) {
+      _blurredClone?.dispose();
+      _blurredClone = nextImage?.clone();
+    }
+    _lastBgSize = bgSize;
+    _lastToBg = toBg;
+    _hasBlurred = _blurredClone != null;
+    _recordAndStore(blurred: _blurredClone, bgSize: bgSize, toBg: toBg);
+  }
+
+  void _recordAndStore({
+    required ui.Image? blurred,
+    required Size bgSize,
+    required Matrix4? toBg,
+  }) {
+    _lastBorderRadius = borderRadius;
+    _lastColor = color;
+    _lastSide = side;
+    _lastTextDirection = textDirection;
+    final rect = canvasBounds;
+    final rsuperellipse = borderRadius
+        .resolve(textDirection)
+        .toRSuperellipse(rect);
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    if (blurred != null && !bgSize.isEmpty && toBg != null) {
+      final fromBg = Matrix4.tryInvert(toBg);
+      if (fromBg != null) {
+        final imageSize = Size(
+          blurred.width.toDouble(),
+          blurred.height.toDouble(),
+        );
+        final fitted = applyBoxFit(BoxFit.cover, imageSize, bgSize);
+        final srcRect = Alignment.topCenter.inscribe(
+          fitted.source,
+          Offset.zero & imageSize,
+        );
+        final dstRect = Alignment.topCenter.inscribe(
+          fitted.destination,
+          Offset.zero & bgSize,
+        );
+        canvas
+          ..save()
+          ..clipRSuperellipse(rsuperellipse)
+          ..transform(fromBg.storage)
+          ..drawImageRect(
+            blurred,
+            srcRect,
+            dstRect,
+            Paint()..filterQuality = FilterQuality.low,
+          )
+          ..restore();
+      }
+    }
+    if (color.a > 0) {
+      canvas.drawRSuperellipse(rsuperellipse, Paint()..color = color);
+    }
+    if (side.style != BorderStyle.none && side.width > 0) {
+      AppShape.of(borderRadius)
+          .copyWith(side: side)
+          .paint(canvas, rect, textDirection: textDirection);
+    }
+    picture = recorder.endRecording();
+  }
+}
+
+Matrix4? _layerTransform(ContainerLayer layer) {
+  return switch (layer) {
+    TransformLayer(:final transform?, :final offset) =>
+      offset == Offset.zero
+          ? transform
+          : (Matrix4.translationValues(offset.dx, offset.dy, 0)
+              ..multiply(transform)),
+    OffsetLayer(:final offset) || LeaderLayer(:final offset) =>
+      offset == Offset.zero
+          ? null
+          : Matrix4.translationValues(offset.dx, offset.dy, 0),
+    FollowerLayer(:final firstChild?) => _appliedTransform(layer, firstChild),
+    _ => null,
+  };
+}
+
+Matrix4 _appliedTransform(ContainerLayer layer, Layer child) {
+  final matrix = Matrix4.identity();
+  layer.applyTransform(child, matrix);
+  return matrix;
+}
+
+bool _matrixEquals(Matrix4? a, Matrix4? b) {
+  if (identical(a, b)) {
+    return true;
+  }
+  if (a == null || b == null) {
+    return false;
+  }
+  final sa = a.storage;
+  final sb = b.storage;
+  for (var i = 0; i < 16; i++) {
+    if (sa[i] != sb[i]) {
+      return false;
+    }
+  }
+  return true;
 }
 
 Widget generateGroup(Iterable<Widget> items) {
