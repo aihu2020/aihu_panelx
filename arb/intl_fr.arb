@@ -1567,5 +1567,7 @@
   "mitmTrustNotGenerated": "Non généré",
   "cardMode": "Style de carte",
   "cardModeFrosted": "Verre dépoli",
-  "cardModeOriginal": "Original"
+  "cardModeOriginal": "Original",
+  "themePresetBalanced": "Équilibré",
+  "themePresetEco": "Économie"
 }

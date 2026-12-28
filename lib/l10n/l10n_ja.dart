@@ -5182,4 +5182,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cardModeOriginal => 'オリジナル';
+
+  @override
+  String get themePresetBalanced => 'バランス';
+
+  @override
+  String get themePresetEco => '省電力';
 }

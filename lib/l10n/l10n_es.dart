@@ -5482,4 +5482,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cardModeOriginal => 'Original';
+
+  @override
+  String get themePresetBalanced => 'Equilibrado';
+
+  @override
+  String get themePresetEco => 'Ahorro';
 }

@@ -1567,5 +1567,7 @@
   "mitmTrustNotGenerated": "생성되지 않음",
   "cardMode": "카드 모드",
   "cardModeFrosted": "반투명 유리",
-  "cardModeOriginal": "기본"
+  "cardModeOriginal": "기본",
+  "themePresetBalanced": "균형",
+  "themePresetEco": "절전"
 }

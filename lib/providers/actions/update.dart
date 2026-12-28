@@ -3,6 +3,7 @@ part of '../action.dart';
 @Riverpod(keepAlive: true)
 class UpdateAction extends _$UpdateAction {
   CancelToken? _cancelToken;
+  String? _lastProxyCheckDay;
 
   @override
   void build() {}
@@ -40,7 +41,40 @@ class UpdateAction extends _$UpdateAction {
     return _check();
   }
 
-  Future<UpdateCheckOutcome> _check() async {
+  /// Checks once per calendar day when the proxy turns on, downloading a new
+  /// release automatically when this build supports self-update.
+  Future<UpdateCheckOutcome> checkUpdateOnProxyStart() async {
+    if (!xboardEnableUpstreamUpdate ||
+        !ref.read(appSettingProvider).autoCheckUpdate ||
+        _state is! UpdateIdle) {
+      return UpdateCheckOutcome.settled;
+    }
+    final today = _todayKey();
+    if (_lastProxyCheckDay == today) {
+      return UpdateCheckOutcome.settled;
+    }
+    final recorded = await preferences.getLastProxyUpdateCheckDay();
+    if (recorded == today) {
+      _lastProxyCheckDay = today;
+      return UpdateCheckOutcome.settled;
+    }
+    if (_state is! UpdateIdle) {
+      return UpdateCheckOutcome.settled;
+    }
+    _lastProxyCheckDay = today;
+    await preferences.saveLastProxyUpdateCheckDay(today);
+    _state = const UpdateChecking(user: false);
+    return _check(autoDownload: true);
+  }
+
+  String _todayKey() {
+    final now = clock.now();
+    final month = now.month.toString().padLeft(2, '0');
+    final day = now.day.toString().padLeft(2, '0');
+    return '${now.year}-$month-$day';
+  }
+
+  Future<UpdateCheckOutcome> _check({bool autoDownload = false}) async {
     Map<String, dynamic>? release;
     try {
       release = await request.checkForUpdate(
@@ -69,6 +103,14 @@ class UpdateAction extends _$UpdateAction {
       }
       _state = const UpdateIdle();
       return UpdateCheckOutcome.settled;
+    }
+    if (autoDownload) {
+      final asset = selfUpdateAsset;
+      if (asset != null) {
+        final tag = release['tag_name'] as String;
+        unawaited(_download(tag, updateAssetName(tag, asset)));
+        return UpdateCheckOutcome.settled;
+      }
     }
     return _prompt(release);
   }

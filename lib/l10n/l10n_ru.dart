@@ -5431,4 +5431,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cardModeOriginal => 'Оригинальный';
+
+  @override
+  String get themePresetBalanced => 'Сбалансированный';
+
+  @override
+  String get themePresetEco => 'Экономичный';
 }

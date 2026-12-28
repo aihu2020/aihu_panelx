@@ -5427,4 +5427,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardModeOriginal => 'Original';
+
+  @override
+  String get themePresetBalanced => 'Balanced';
+
+  @override
+  String get themePresetEco => 'Power saving';
 }

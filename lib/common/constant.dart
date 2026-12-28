@@ -147,6 +147,7 @@ const systemDnsRecordKey = 'system_dns_record';
 const bootRecordKey = 'boot_record';
 const sharedStateKey = 'sharedState';
 const hostCredentialKey = 'host_credential';
+const lastProxyUpdateCheckDayKey = 'last_proxy_update_check_day';
 const repository = 'aihu2020/aihu_panelx';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;

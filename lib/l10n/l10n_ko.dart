@@ -5269,4 +5269,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get cardModeOriginal => '기본';
+
+  @override
+  String get themePresetBalanced => '균형';
+
+  @override
+  String get themePresetEco => '절전';
 }

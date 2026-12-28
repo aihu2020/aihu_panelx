@@ -627,9 +627,7 @@ class ScaffoldState extends State<Scaffold>
     final uncovered = ReverseAnimation(sheetCoverOf(context));
     return ScaffoldBar(
       isCompact: isCompact,
-      backgroundColor: useWallpaper
-          ? Colors.transparent
-          : widget.backgroundColor,
+      backgroundColor: widget.backgroundColor,
       loading: _loadingNotifier,
       listenable: Listenable.merge([_appBarState, _searchCovered]),
       builder: (_) {

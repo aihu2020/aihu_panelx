@@ -62,6 +62,13 @@ class _AppStateManagerState extends ConsumerState<AppStateManager>
         ref.read(setupActionProvider.notifier).syncSuspend();
       }
     });
+    ref.listenManual(isStartProvider, (prev, next) {
+      if (prev == false && next == true) {
+        unawaited(
+          ref.read(updateActionProvider.notifier).checkUpdateOnProxyStart(),
+        );
+      }
+    });
     ref.listenManual(ignoredInboundsProvider, (_, next) {
       if (next != null) {
         _showIgnoredInbounds(next);

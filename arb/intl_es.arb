@@ -1567,5 +1567,7 @@
   "mitmTrustNotGenerated": "No generado",
   "cardMode": "Modo de tarjeta",
   "cardModeFrosted": "Vidrio esmerilado",
-  "cardModeOriginal": "Original"
+  "cardModeOriginal": "Original",
+  "themePresetBalanced": "Equilibrado",
+  "themePresetEco": "Ahorro"
 }

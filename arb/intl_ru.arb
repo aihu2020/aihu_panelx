@@ -1567,5 +1567,7 @@
   "mitmTrustNotGenerated": "Не создан",
   "cardMode": "Стиль карточек",
   "cardModeFrosted": "Матовое стекло",
-  "cardModeOriginal": "Оригинальный"
+  "cardModeOriginal": "Оригинальный",
+  "themePresetBalanced": "Сбалансированный",
+  "themePresetEco": "Экономичный"
 }

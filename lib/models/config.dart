@@ -607,7 +607,7 @@ abstract class ThemeProps with _$ThemeProps {
     @Default(false) bool pureBlack,
     @Default(false) bool sidebarBlur,
     @Default(true) bool filledPrefixIcons,
-    @Default(LiquidGlassMode.ultra)
+    @Default(LiquidGlassMode.standard)
     @JsonKey(readValue: _readLiquidGlass)
     LiquidGlassMode liquidGlass,
     @Default(CardMode.frosted) CardMode cardMode,

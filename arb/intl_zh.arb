@@ -1567,5 +1567,7 @@
   "mitmTrustNotGenerated": "未生成",
   "cardMode": "卡片模式",
   "cardModeFrosted": "毛玻璃",
-  "cardModeOriginal": "原版"
+  "cardModeOriginal": "原版",
+  "themePresetBalanced": "均衡",
+  "themePresetEco": "节能"
 }

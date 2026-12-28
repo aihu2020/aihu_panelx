@@ -1567,5 +1567,7 @@
   "mitmTrustNotGenerated": "未生成",
   "cardMode": "カードスタイル",
   "cardModeFrosted": "すりガラス",
-  "cardModeOriginal": "オリジナル"
+  "cardModeOriginal": "オリジナル",
+  "themePresetBalanced": "バランス",
+  "themePresetEco": "省電力"
 }

@@ -5134,4 +5134,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cardModeOriginal => '原版';
+
+  @override
+  String get themePresetBalanced => '均衡';
+
+  @override
+  String get themePresetEco => '节能';
 }

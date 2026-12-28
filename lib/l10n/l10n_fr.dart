@@ -5485,4 +5485,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cardModeOriginal => 'Original';
+
+  @override
+  String get themePresetBalanced => 'Équilibré';
+
+  @override
+  String get themePresetEco => 'Économie';
 }

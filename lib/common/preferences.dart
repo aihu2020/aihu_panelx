@@ -187,6 +187,16 @@ class Preferences {
     await sharedPreferencesIns?.setString(bootRecordKey, json.encode(record));
   }
 
+  Future<String?> getLastProxyUpdateCheckDay() async {
+    final sharedPreferencesIns = await _store.value;
+    return sharedPreferencesIns?.getString(lastProxyUpdateCheckDayKey);
+  }
+
+  Future<void> saveLastProxyUpdateCheckDay(String day) async {
+    final sharedPreferencesIns = await _store.value;
+    await sharedPreferencesIns?.setString(lastProxyUpdateCheckDayKey, day);
+  }
+
   Future<void> clearPreferences() async {
     final sharedPreferencesIns = await _store.value;
     await sharedPreferencesIns?.clear();

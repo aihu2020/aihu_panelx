@@ -12,9 +12,7 @@ class AppBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final dark = colorScheme.brightness == Brightness.dark;
-    final topAlpha = dark ? 0.74 : 0.78;
-    final midAlpha = dark ? 0.58 : 0.52;
-    final bodyAlpha = dark ? 0.54 : 0.44;
+    final veilAlpha = dark ? 0.54 : 0.42;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -24,17 +22,7 @@ class AppBackground extends StatelessWidget {
               child: DecoratedBox(
                 position: DecorationPosition.foreground,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      colorScheme.surface.withValues(alpha: topAlpha),
-                      colorScheme.surface.withValues(alpha: midAlpha),
-                      colorScheme.surface.withValues(alpha: bodyAlpha),
-                      colorScheme.surface.withValues(alpha: bodyAlpha),
-                    ],
-                    stops: const [0.0, 0.16, 0.36, 1.0],
-                  ),
+                  color: colorScheme.surface.withValues(alpha: veilAlpha),
                 ),
                 child: Image.asset(
                   appBackgroundAsset,

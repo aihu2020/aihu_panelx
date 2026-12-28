@@ -531,7 +531,7 @@ _ThemeProps _$ThemePropsFromJson(Map<String, dynamic> json) => _ThemeProps(
         _$LiquidGlassModeEnumMap,
         _readLiquidGlass(json, 'liquidGlass'),
       ) ??
-      LiquidGlassMode.ultra,
+      LiquidGlassMode.standard,
   cardMode:
       $enumDecodeNullable(_$CardModeEnumMap, json['cardMode']) ??
       CardMode.frosted,

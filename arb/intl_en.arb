@@ -1772,5 +1772,7 @@
   "mitmTrustNotGenerated": "Not generated",
   "cardMode": "Card style",
   "cardModeFrosted": "Frosted glass",
-  "cardModeOriginal": "Original"
+  "cardModeOriginal": "Original",
+  "themePresetBalanced": "Balanced",
+  "themePresetEco": "Power saving"
 }

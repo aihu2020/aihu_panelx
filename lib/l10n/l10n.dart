@@ -9518,6 +9518,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Original'**
   String get cardModeOriginal;
+
+  /// No description provided for @themePresetBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get themePresetBalanced;
+
+  /// No description provided for @themePresetEco.
+  ///
+  /// In en, this message translates to:
+  /// **'Power saving'**
+  String get themePresetEco;
 }
 
 class _AppLocalizationsDelegate
