@@ -1,35 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- glyph.svg's geometry; the state shows only in the colors. -->
-<svg width="240" height="240" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="240" height="240" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
   <title>status_3</title>
   <defs>
-    <linearGradient id="fill" x1="41.79" y1="132.82" x2="211.03" y2="37.95" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#6F5BD6"/>
-      <stop offset="0.5" stop-color="#9A6AD4"/>
-      <stop offset="1" stop-color="#C47FD8"/>
+    <linearGradient id="fill" x1="40" y1="195" x2="210" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6853D4"/>
+      <stop offset="0.5" stop-color="#9666D6"/>
+      <stop offset="1" stop-color="#C67FDA"/>
     </linearGradient>
-    <linearGradient id="sheen" x1="83.16" y1="31.84" x2="150.26" y2="176.58" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#fff8ed" stop-opacity="0.3" />
-      <stop offset="0.27" stop-color="#fff5eb" stop-opacity="0.102" />
-      <stop offset="0.63" stop-color="#fff5eb" stop-opacity="0" />
-      <stop offset="1" stop-color="#5a4a9a" stop-opacity="0.08" />
-    </linearGradient>
-    <radialGradient id="pearl" cx="200.26" cy="41.05" r="68.42" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#fff2cc" stop-opacity="0.18" />
-      <stop offset="0.45" stop-color="#fff2cc" stop-opacity="0.117" />
-      <stop offset="1" stop-color="#fff2cc" stop-opacity="0" />
-    </radialGradient>
-    <g id="shape">
-      <g stroke-width="46.32" stroke-linecap="round">
-        <line x1="59.68" y1="100.95" x2="180.02" y2="31.47"/>
-        <line x1="90.56" y1="154.43" x2="150.74" y2="119.69"/>
-      </g>
-      <circle cx="121.44" cy="207.92" r="23.16" stroke="none"/>
-    </g>
   </defs>
-  <use xlink:href="#shape" fill="url(#fill)" stroke="url(#fill)"/>
-  <g id="lights">
-    <use xlink:href="#shape" fill="url(#sheen)" stroke="url(#sheen)"/>
-    <use xlink:href="#shape" fill="url(#pearl)" stroke="url(#pearl)"/>
-  </g>
+  <path fill="url(#fill)" d="M120.00,10.00C151.43,25.71 184.82,37.50 214.29,42.41C216.25,121.96 190.71,191.70 120.00,230.98C49.29,191.70 23.75,121.96 25.71,42.41C55.18,37.50 88.57,25.71 120.00,10.00Z"/>
+  <path fill="none" stroke="#FFFFFF" stroke-opacity="0.37" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" d="M120.00,30.00C145.71,42.86 173.04,52.50 197.14,56.52C198.75,121.61 177.86,178.66 120.00,210.80C62.14,178.66 41.25,121.61 42.86,56.52C66.96,52.50 94.29,42.86 120.00,30.00Z"/>
+  <path fill="#FFFFFF" d="M174.00,72.00L64.00,108.00L100.00,128.00L174.00,72.00ZM174.00,72.00L109.00,136.00L137.00,169.00L174.00,72.00Z"/>
+  <path fill="#FFFFFF" d="M86.00,129.75C84.40,129.75 82.80,130.36 81.58,131.58L51.58,161.58C49.14,164.02 49.14,167.98 51.58,170.42C52.80,171.64 54.40,172.25 56.00,172.25C57.60,172.25 59.20,171.64 60.42,170.42L90.42,140.42C92.86,137.98 92.86,134.02 90.42,131.58C89.20,130.36 87.60,129.75 86.00,129.75ZM100.00,149.75C98.40,149.75 96.80,150.36 95.58,151.58L65.58,181.58C63.14,184.02 63.14,187.98 65.58,190.42C66.80,191.64 68.40,192.25 70.00,192.25C71.60,192.25 73.20,191.64 74.42,190.42L104.42,160.42C106.86,157.98 106.86,154.02 104.42,151.58C103.20,150.36 101.60,149.75 100.00,149.75Z"/>
 </svg>
