@@ -1,3 +1,4 @@
+import 'package:fl_clash/features/xboard/views/markdown_view.dart';
 import 'package:fl_clash/features/xboard/xboard_config.dart';
 import 'package:fl_clash/features/xboard/xboard_models.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,6 +89,53 @@ void main() {
       });
       expect(sub.hasActivePlan, isTrue);
       expect(sub.usageRatio, 0.5);
+      expect(sub.remainingRatio, 0.5);
+      expect(sub.isLowTraffic, isFalse);
+      expect(sub.isExpiringSoon(), isFalse);
+    });
+
+    test('XboardSubscribeInfo flags expiry within 7 days and traffic <= 20%', () {
+      final now = DateTime.now().toUtc();
+      final sixDaysLater =
+          now.add(const Duration(days: 6, hours: 1)).millisecondsSinceEpoch ~/
+          1000;
+      final soonSub = XboardSubscribeInfo.fromJson({
+        'plan_id': 3,
+        'u': 50,
+        'd': 30,
+        'transfer_enable': 100,
+        'expired_at': sixDaysLater,
+      });
+      expect(soonSub.isExpiringSoon(now), isTrue);
+      expect(soonSub.remainingDays(now), 7);
+      expect(soonSub.remainingBytes, 20);
+      expect(soonSub.remainingRatio, closeTo(0.20, 0.0001));
+      expect(soonSub.isLowTraffic, isTrue);
+
+      final eightDaysLater =
+          now.add(const Duration(days: 8)).millisecondsSinceEpoch ~/ 1000;
+      final healthySub = XboardSubscribeInfo.fromJson({
+        'plan_id': 3,
+        'u': 30,
+        'd': 40,
+        'transfer_enable': 100,
+        'expired_at': eightDaysLater,
+      });
+      expect(healthySub.isExpiringSoon(now), isFalse);
+      expect(healthySub.isLowTraffic, isFalse);
+    });
+  });
+
+  group('xboard markdown helpers', () {
+    test('normalizeMarkdownSource normalizes line breaks and HTML breaks', () {
+      expect(
+        normalizeMarkdownSource('<p>**Hello**<br/>World &amp; `code`</p>'),
+        '**Hello**\nWorld & `code`',
+      );
+      expect(
+        normalizeMarkdownSource('## Title\r\n- item 1\r\n- item 2'),
+        '## Title\n- item 1\n- item 2',
+      );
     });
   });
 }

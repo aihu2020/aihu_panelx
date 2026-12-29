@@ -226,8 +226,15 @@ class XboardSubscribeInfo {
 
   int get usedBytes => u + d;
 
+  int get remainingBytes =>
+      transferEnable > usedBytes ? transferEnable - usedBytes : 0;
+
   double get usageRatio =>
       transferEnable > 0 ? (usedBytes / transferEnable).clamp(0.0, 1.0) : 0.0;
+
+  double get remainingRatio => transferEnable > 0
+      ? (remainingBytes / transferEnable).clamp(0.0, 1.0)
+      : 0.0;
 
   DateTime? get expireDate => expiredAt != null && expiredAt! > 0
       ? DateTime.fromMillisecondsSinceEpoch(expiredAt! * 1000)
@@ -239,6 +246,34 @@ class XboardSubscribeInfo {
   }
 
   bool get hasActivePlan => planId != null && planId! > 0 && !isExpired;
+
+  Duration? remainingTime([DateTime? now]) {
+    final date = expireDate;
+    if (planId == null || planId! <= 0 || date == null) {
+      return null;
+    }
+    final current = now ?? DateTime.now();
+    if (date.isBefore(current)) {
+      return null;
+    }
+    return date.difference(current);
+  }
+
+  bool isExpiringSoon([DateTime? now]) {
+    final remaining = remainingTime(now);
+    return remaining != null && remaining <= const Duration(days: 7);
+  }
+
+  int? remainingDays([DateTime? now]) {
+    final remaining = remainingTime(now);
+    if (remaining == null) {
+      return null;
+    }
+    return (remaining.inSeconds / Duration.secondsPerDay).ceil();
+  }
+
+  bool get isLowTraffic =>
+      hasActivePlan && transferEnable > 0 && remainingRatio <= 0.20;
 
   factory XboardSubscribeInfo.fromJson(Map<String, Object?> json) {
     final rawPlan = json['plan'];

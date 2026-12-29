@@ -403,6 +403,7 @@ class _DesktopDashboard extends ConsumerWidget {
                           ]),
                         ),
                       ),
+                      if (!editing) const XboardDashboardAlerts(),
                       if (tablesFit)
                         Expanded(
                           child: _Dimmed(

@@ -112,6 +112,29 @@ class XboardStrings {
   String get orderCancelled => isZh ? '订单已取消' : 'Order cancelled';
   String get refresh => isZh ? '刷新' : 'Refresh';
   String get close => isZh ? '关闭' : 'Close';
+  String get updateProxyEnabledTip => isZh
+      ? '为了保证更新顺利，已自动开启代理加速'
+      : 'Proxy acceleration enabled automatically for a smooth update';
+  String get updateProxyExpiredTip => isZh
+      ? '您的订阅已过期，无法开启代理加速更新'
+      : 'Your subscription has expired; cannot enable proxy acceleration for update';
+  String get loginRequiredTitle => isZh ? '登录或注册账号' : 'Sign In or Register';
+  String get loginRequiredSubtitle => isZh
+      ? '登录后即可同步订阅并开启加速'
+      : 'Sign in to sync your subscription and connect';
+  String planExpireSoonDays(int days) => isZh
+      ? '套餐倒计时：距离到期仅剩 $days 天，请及时续费'
+      : 'Plan expires in $days day(s). Please renew soon.';
+  String planExpireSoonHours(int hours) => isZh
+      ? '套餐倒计时：距离到期不足 1 天（约 $hours 小时），请及时续费'
+      : 'Plan expires in about $hours hour(s). Please renew soon.';
+  String trafficLowWarning(String remaining, int percent) => isZh
+      ? '流量预警：剩余流量不足 20%（剩余 $remaining，约 $percent%）'
+      : 'Low traffic warning: $remaining (~$percent%) remaining.';
+  String get trafficExhaustedWarning => isZh
+      ? '流量预警：当前套餐流量已用尽，请续费或重置流量'
+      : 'Traffic exhausted. Please renew or reset your plan traffic.';
+  String get renewNow => isZh ? '去续费' : 'Renew';
   String get openStoreFailed =>
       isZh ? '无法打开外部浏览器，请手动访问充值商店' : 'Could not open browser for recharge store';
   String monthlyTraffic(int gb) => isZh ? '$gb GB 流量' : '$gb GB Traffic';

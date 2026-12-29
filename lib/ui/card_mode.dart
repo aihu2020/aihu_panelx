@@ -1,6 +1,8 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:fl_clash/ui/background.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/prism_ui.dart'
@@ -12,8 +14,9 @@ import 'package:prism_ui/prism_ui.dart'
 enum CardMode { frosted, original, liquidGlass }
 
 const _frostedCardOpacity = 0.70;
-const _liquidGlassCardOpacity = 0.52;
-const _cardGlassGroup = Object();
+const _liquidGlassCardOpacity = 0.48;
+const _liquidGlassRimWidth = 1.2;
+const _liquidGlassHairlineWidth = 0.67;
 
 class CardModeScope extends InheritedWidget {
   const CardModeScope({super.key, required this.mode, required super.child});
@@ -60,23 +63,37 @@ BorderSide _frostedBorderSide(ColorScheme colorScheme) {
   );
 }
 
-LiquidGlassStyle _cardLiquidGlassStyle(ColorScheme colorScheme) {
+Color _liquidGlassCardFill(ColorScheme colorScheme) {
   final dark = colorScheme.brightness == Brightness.dark;
-  return LiquidGlassStyle.menu(colorScheme).copyWith(
-    tint: (dark ? colorScheme.surfaceContainer : colorScheme.surfaceBright)
-        .withValues(alpha: 0.48),
-    blur: 14,
-    refraction: 28,
-    bevel: 18,
-    rim: 0.32,
-    rimWidth: 1.2,
-    rimTail: 0.17,
-    rimFocus: 1,
-    rimAdded: 0.38,
-    hairline: dark ? 0 : 0.22,
-    hairlineSide: 0.55,
-  );
+  return (dark ? colorScheme.surfaceContainer : colorScheme.surfaceBright)
+      .withValues(alpha: _liquidGlassCardOpacity);
 }
+
+List<double> _glassColorMatrix({
+  required double saturation,
+  required double brightness,
+}) {
+  const r = 0.2126;
+  const g = 0.7152;
+  const b = 0.0722;
+  final inv = 1.0 - saturation;
+  final sr = inv * r;
+  final sg = inv * g;
+  final sb = inv * b;
+  return [
+    (sr + saturation) * brightness, sg * brightness, sb * brightness, 0, 0,
+    sr * brightness, (sg + saturation) * brightness, sb * brightness, 0, 0,
+    sr * brightness, sg * brightness, (sb + saturation) * brightness, 0, 0,
+    0, 0, 0, 1, 0,
+  ];
+}
+
+final _lightGlassFilter = ColorFilter.matrix(
+  _glassColorMatrix(saturation: 1.35, brightness: 1.06),
+);
+final _darkGlassFilter = ColorFilter.matrix(
+  _glassColorMatrix(saturation: 1.30, brightness: 1.16),
+);
 
 class AppCardBackdrop extends StatelessWidget {
   const AppCardBackdrop({
@@ -140,6 +157,9 @@ class AppCardBackdrop extends StatelessWidget {
             borderRadius: borderRadius,
             color: fill,
             side: border,
+            liquidGlass: false,
+            brightness: colorScheme.brightness,
+            shadows: const [],
           ),
         );
         return Stack(
@@ -148,13 +168,13 @@ class AppCardBackdrop extends StatelessWidget {
         );
       case CardMode.liquidGlass:
         final backdrop = Positioned.fill(
-          child: LiquidGlassGroup(
-            shared: _cardGlassGroup,
-            child: LiquidGlass(
-              style: _cardLiquidGlassStyle(colorScheme),
-              borderRadius: borderRadius,
-              shadows: shadows,
-            ),
+          child: _FrostedBackdrop(
+            borderRadius: borderRadius,
+            color: _liquidGlassCardFill(colorScheme),
+            side: BorderSide.none,
+            liquidGlass: true,
+            brightness: colorScheme.brightness,
+            shadows: shadows,
           ),
         );
         return Stack(
@@ -188,6 +208,9 @@ class _AppCardGroup extends StatelessWidget {
               borderRadius: radius,
               color: Colors.transparent,
               side: BorderSide.none,
+              liquidGlass: false,
+              brightness: colorScheme.brightness,
+              shadows: const [],
             ),
           ),
           DecoratedBox(
@@ -206,12 +229,13 @@ class _AppCardGroup extends StatelessWidget {
       fit: StackFit.passthrough,
       children: [
         Positioned.fill(
-          child: LiquidGlassGroup(
-            shared: _cardGlassGroup,
-            child: LiquidGlass(
-              style: _cardLiquidGlassStyle(colorScheme),
-              borderRadius: radius,
-            ),
+          child: _FrostedBackdrop(
+            borderRadius: radius,
+            color: _liquidGlassCardFill(colorScheme),
+            side: BorderSide.none,
+            liquidGlass: true,
+            brightness: colorScheme.brightness,
+            shadows: const [],
           ),
         ),
         Theme(
@@ -230,11 +254,17 @@ class _FrostedBackdrop extends LeafRenderObjectWidget {
     required this.borderRadius,
     required this.color,
     required this.side,
+    required this.liquidGlass,
+    required this.brightness,
+    required this.shadows,
   });
 
   final BorderRadius borderRadius;
   final Color color;
   final BorderSide side;
+  final bool liquidGlass;
+  final Brightness brightness;
+  final List<BoxShadow> shadows;
 
   @override
   _RenderFrostedBackdrop createRenderObject(BuildContext context) =>
@@ -242,6 +272,9 @@ class _FrostedBackdrop extends LeafRenderObjectWidget {
         borderRadius: borderRadius,
         color: color,
         side: side,
+        liquidGlass: liquidGlass,
+        brightness: brightness,
+        shadows: shadows,
         textDirection: Directionality.of(context),
       );
 
@@ -254,6 +287,9 @@ class _FrostedBackdrop extends LeafRenderObjectWidget {
       ..borderRadius = borderRadius
       ..color = color
       ..side = side
+      ..liquidGlass = liquidGlass
+      ..brightness = brightness
+      ..shadows = shadows
       ..textDirection = Directionality.of(context);
   }
 }
@@ -263,10 +299,16 @@ class _RenderFrostedBackdrop extends RenderBox {
     required BorderRadius borderRadius,
     required Color color,
     required BorderSide side,
+    required bool liquidGlass,
+    required Brightness brightness,
+    required List<BoxShadow> shadows,
     required TextDirection textDirection,
   }) : _borderRadius = borderRadius,
        _color = color,
        _side = side,
+       _liquidGlass = liquidGlass,
+       _brightness = brightness,
+       _shadows = shadows,
        _textDirection = textDirection;
 
   final _layer = LayerHandle<_FrostedBackdropLayer>();
@@ -295,6 +337,33 @@ class _RenderFrostedBackdrop extends RenderBox {
       return;
     }
     _side = value;
+    markNeedsPaint();
+  }
+
+  bool _liquidGlass;
+  set liquidGlass(bool value) {
+    if (_liquidGlass == value) {
+      return;
+    }
+    _liquidGlass = value;
+    markNeedsPaint();
+  }
+
+  Brightness _brightness;
+  set brightness(Brightness value) {
+    if (_brightness == value) {
+      return;
+    }
+    _brightness = value;
+    markNeedsPaint();
+  }
+
+  List<BoxShadow> _shadows;
+  set shadows(List<BoxShadow> value) {
+    if (listEquals(_shadows, value)) {
+      return;
+    }
+    _shadows = value;
     markNeedsPaint();
   }
 
@@ -332,6 +401,9 @@ class _RenderFrostedBackdrop extends RenderBox {
       ..borderRadius = _borderRadius
       ..color = _color
       ..side = _side
+      ..liquidGlass = _liquidGlass
+      ..brightness = _brightness
+      ..shadows = _shadows
       ..textDirection = _textDirection;
     context.addLayer(layer);
   }
@@ -349,6 +421,9 @@ class _FrostedBackdropLayer extends PictureLayer {
   BorderRadius borderRadius = BorderRadius.zero;
   Color color = Colors.transparent;
   BorderSide side = BorderSide.none;
+  bool liquidGlass = false;
+  Brightness brightness = Brightness.light;
+  List<BoxShadow> shadows = const [];
   TextDirection textDirection = TextDirection.ltr;
 
   ui.Image? _blurredClone;
@@ -357,6 +432,9 @@ class _FrostedBackdropLayer extends PictureLayer {
   BorderRadius? _lastBorderRadius;
   Color? _lastColor;
   BorderSide? _lastSide;
+  bool? _lastLiquidGlass;
+  Brightness? _lastBrightness;
+  List<BoxShadow> _lastShadows = const [];
   TextDirection? _lastTextDirection;
   bool _hasBlurred = false;
 
@@ -394,12 +472,17 @@ class _FrostedBackdropLayer extends PictureLayer {
       _lastBorderRadius == borderRadius &&
       _lastColor == color &&
       _lastSide == side &&
+      _lastLiquidGlass == liquidGlass &&
+      _lastBrightness == brightness &&
+      listEquals(_lastShadows, shadows) &&
       _lastTextDirection == textDirection;
 
   void _syncPicture() {
     final found = _findBackground();
     if (found == null) {
-      if (picture != null && _sameStyle() && (_hasBlurred || _lastToBg == null)) {
+      if (picture != null &&
+          _sameStyle() &&
+          (_hasBlurred || _lastToBg == null)) {
         return;
       }
       _blurredClone?.dispose();
@@ -443,51 +526,142 @@ class _FrostedBackdropLayer extends PictureLayer {
     _lastBorderRadius = borderRadius;
     _lastColor = color;
     _lastSide = side;
+    _lastLiquidGlass = liquidGlass;
+    _lastBrightness = brightness;
+    _lastShadows = List.of(shadows, growable: false);
     _lastTextDirection = textDirection;
     final rect = canvasBounds;
-    final rsuperellipse = borderRadius
-        .resolve(textDirection)
-        .toRSuperellipse(rect);
+    final resolvedRadius = borderRadius.resolve(textDirection);
+    final rsuperellipse = resolvedRadius.toRSuperellipse(rect);
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
+    if (shadows.isNotEmpty) {
+      _paintOuterShadows(canvas, rect, resolvedRadius, rsuperellipse);
+    }
     if (blurred != null && !bgSize.isEmpty && toBg != null) {
-      final fromBg = Matrix4.tryInvert(toBg);
-      if (fromBg != null) {
-        final imageSize = Size(
-          blurred.width.toDouble(),
-          blurred.height.toDouble(),
-        );
-        final fitted = applyBoxFit(BoxFit.cover, imageSize, bgSize);
-        final srcRect = Alignment.topCenter.inscribe(
-          fitted.source,
-          Offset.zero & imageSize,
-        );
-        final dstRect = Alignment.topCenter.inscribe(
-          fitted.destination,
-          Offset.zero & bgSize,
-        );
-        canvas
-          ..save()
-          ..clipRSuperellipse(rsuperellipse)
-          ..transform(fromBg.storage)
-          ..drawImageRect(
-            blurred,
-            srcRect,
-            dstRect,
-            Paint()..filterQuality = FilterQuality.low,
-          )
-          ..restore();
-      }
+      _paintWallpaperSlice(canvas, blurred, bgSize, toBg, rsuperellipse);
     }
     if (color.a > 0) {
       canvas.drawRSuperellipse(rsuperellipse, Paint()..color = color);
     }
-    if (side.style != BorderStyle.none && side.width > 0) {
+    if (liquidGlass) {
+      _paintLiquidGlassFinish(canvas, rect, rsuperellipse);
+    } else if (side.style != BorderStyle.none && side.width > 0) {
       AppShape.of(borderRadius)
           .copyWith(side: side)
           .paint(canvas, rect, textDirection: textDirection);
     }
     picture = recorder.endRecording();
+  }
+
+  void _paintOuterShadows(
+    Canvas canvas,
+    Rect rect,
+    BorderRadius resolvedRadius,
+    RSuperellipse rsuperellipse,
+  ) {
+    final reach = shadows.fold(
+      0.0,
+      (acc, shadow) => math.max(
+        acc,
+        shadow.offset.distance + shadow.spreadRadius + shadow.blurRadius * 2,
+      ),
+    );
+    final cutout = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(rect.inflate(reach))
+      ..addRSuperellipse(rsuperellipse);
+    canvas
+      ..save()
+      ..clipPath(cutout);
+    for (final shadow in shadows) {
+      canvas.drawRSuperellipse(
+        resolvedRadius.toRSuperellipse(
+          rect.shift(shadow.offset).inflate(shadow.spreadRadius),
+        ),
+        shadow.toPaint(),
+      );
+    }
+    canvas.restore();
+  }
+
+  void _paintWallpaperSlice(
+    Canvas canvas,
+    ui.Image blurred,
+    Size bgSize,
+    Matrix4 toBg,
+    RSuperellipse rsuperellipse,
+  ) {
+    final fromBg = Matrix4.tryInvert(toBg);
+    if (fromBg == null) {
+      return;
+    }
+    final imageSize = Size(
+      blurred.width.toDouble(),
+      blurred.height.toDouble(),
+    );
+    final fitted = applyBoxFit(BoxFit.cover, imageSize, bgSize);
+    final srcRect = Alignment.topCenter.inscribe(
+      fitted.source,
+      Offset.zero & imageSize,
+    );
+    final dstRect = Alignment.topCenter.inscribe(
+      fitted.destination,
+      Offset.zero & bgSize,
+    );
+    final paint = Paint()..filterQuality = FilterQuality.low;
+    if (liquidGlass) {
+      paint.colorFilter = brightness == Brightness.dark
+          ? _darkGlassFilter
+          : _lightGlassFilter;
+    }
+    canvas
+      ..save()
+      ..clipRSuperellipse(rsuperellipse)
+      ..transform(fromBg.storage)
+      ..drawImageRect(blurred, srcRect, dstRect, paint)
+      ..restore();
+  }
+
+  void _paintLiquidGlassFinish(
+    Canvas canvas,
+    Rect rect,
+    RSuperellipse rsuperellipse,
+  ) {
+    final dark = brightness == Brightness.dark;
+    final sheen = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.white.withValues(alpha: dark ? 0.10 : 0.24),
+          Colors.white.withValues(alpha: 0.0),
+          Colors.white.withValues(alpha: dark ? 0.04 : 0.10),
+        ],
+        stops: const [0.0, 0.45, 1.0],
+      ).createShader(rect);
+    canvas.drawRSuperellipse(rsuperellipse, sheen);
+    final rimAlpha = dark ? 0.28 : 0.62;
+    final rim = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _liquidGlassRimWidth
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.white.withValues(alpha: rimAlpha),
+          Colors.white.withValues(alpha: rimAlpha * 0.18),
+          Colors.white.withValues(alpha: rimAlpha * 0.55),
+        ],
+      ).createShader(rect);
+    canvas.drawRSuperellipse(rsuperellipse, rim);
+    if (!dark) {
+      final hairline = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _liquidGlassHairlineWidth
+        ..color = Colors.black.withValues(alpha: 0.09);
+      canvas.drawRSuperellipse(rsuperellipse, hairline);
+    }
   }
 }
 

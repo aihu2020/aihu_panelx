@@ -191,6 +191,12 @@ class _XboardRootView extends ConsumerWidget {
     final isLoggedIn = ref.watch(
       xboardAuthProvider.select((state) => state.isLoggedIn),
     );
+    if (system.isAndroid) {
+      return XboardAndroidGuestGate(
+        locked: !isLoggedIn,
+        child: const HomePage(),
+      );
+    }
     return isLoggedIn ? const HomePage() : const XboardAuthGatePage();
   }
 }

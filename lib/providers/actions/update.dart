@@ -1,5 +1,7 @@
 part of '../action.dart';
 
+enum _UpdateProxyStatus { alreadyRunning, started, expired, unavailable }
+
 @Riverpod(keepAlive: true)
 class UpdateAction extends _$UpdateAction {
   CancelToken? _cancelToken;
@@ -140,13 +142,36 @@ class UpdateAction extends _$UpdateAction {
         cancelText: user ? null : currentAppLocalizations.noLongerRemind,
       );
     } finally {
-      _state = const UpdateIdle();
+      if (accepted != true) {
+        _state = const UpdateIdle();
+      }
     }
     if (accepted == true) {
+      final _UpdateProxyStatus proxyStatus;
+      try {
+        proxyStatus = await _prepareProxyForUpdate();
+      } catch (error) {
+        commonPrint.log(
+          'prepare proxy for update failed: ${compactError(error)}',
+          logLevel: LogLevel.warning,
+        );
+        _state = const UpdateIdle();
+        return UpdateCheckOutcome.settled;
+      }
       if (asset == null) {
+        _state = const UpdateIdle();
         _openReleasePage(tag);
       } else {
-        unawaited(_download(tag, updateAssetName(tag, asset)));
+        final showStartBanner =
+            proxyStatus == _UpdateProxyStatus.alreadyRunning ||
+            proxyStatus == _UpdateProxyStatus.unavailable;
+        unawaited(
+          _download(
+            tag,
+            updateAssetName(tag, asset),
+            showStartBanner: showStartBanner,
+          ),
+        );
       }
     } else if (!user && accepted == false) {
       ref
@@ -154,6 +179,55 @@ class UpdateAction extends _$UpdateAction {
           .update((state) => state.copyWith(autoCheckUpdate: false));
     }
     return UpdateCheckOutcome.settled;
+  }
+
+  Future<_UpdateProxyStatus> _prepareProxyForUpdate() async {
+    if (ref.read(isStartProvider)) {
+      return _UpdateProxyStatus.alreadyRunning;
+    }
+    final auth = ref.read(xboardAuthProvider);
+    final sub = auth.subscribeInfo;
+    final expired =
+        (sub != null && (sub.isExpired || !sub.hasActivePlan)) ||
+        (auth.isLoggedIn && ref.read(currentProfileProvider) == null);
+    if (expired) {
+      dialogs.showBanner(
+        XboardStrings.current.updateProxyExpiredTip,
+        level: BannerLevel.warning,
+      );
+      return _UpdateProxyStatus.expired;
+    }
+    if (ref.read(currentProfileProvider) == null) {
+      return _UpdateProxyStatus.unavailable;
+    }
+    dialogs.showBanner(
+      XboardStrings.current.updateProxyEnabledTip,
+      level: BannerLevel.info,
+    );
+    try {
+      final core = ref.read(coreHandlerProvider);
+      if (!ref.read(isDeveloperBuildProvider) && core.androidService != null) {
+        final view = ref.read(androidServiceViewProvider);
+        if (view.known && view.animation != true) {
+          ref.read(androidServiceViewProvider.notifier).animate(true);
+        }
+      }
+      if (ref.read(coreStatusProvider) == CoreStatus.disconnected) {
+        ref.read(setupActionProvider.notifier).resumeOnRestart();
+        await ref.read(coreActionProvider.notifier).restartCore();
+      } else {
+        await ref
+            .read(setupActionProvider.notifier)
+            .setRunning(true, initialize: !ref.read(initProvider));
+      }
+      return _UpdateProxyStatus.started;
+    } catch (error) {
+      commonPrint.log(
+        'auto-start proxy for update failed: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
+      return _UpdateProxyStatus.started;
+    }
   }
 
   void _report(String title, Object error) {
@@ -192,19 +266,32 @@ class UpdateAction extends _$UpdateAction {
 
   TextSpan _releaseSpan(BuildContext context, String tagName, String? body) {
     final version = parseReleaseChangelog(body);
+    if (version != null) {
+      return TextSpan(
+        text: '$tagName \n',
+        style: AppTextStyle.title2.of(context),
+        children: _changelogSpans(context, version),
+      );
+    }
+    final markdownSpans = body == null
+        ? const <TextSpan>[]
+        : buildMarkdownTextSpans(context, body);
     return TextSpan(
       text: '$tagName \n',
       style: AppTextStyle.title2.of(context),
-      children: version == null
+      children: markdownSpans.isNotEmpty
           ? [
+              TextSpan(text: '\n', style: AppTextStyle.subheadline.of(context)),
+              ...markdownSpans,
+            ]
+          : [
               TextSpan(text: '\n', style: AppTextStyle.subheadline.of(context)),
               for (final submit in parseReleaseBody(body))
                 TextSpan(
                   text: '- $submit \n',
                   style: AppTextStyle.subheadline.of(context),
                 ),
-            ]
-          : _changelogSpans(context, version),
+            ],
     );
   }
 
@@ -239,11 +326,17 @@ class UpdateAction extends _$UpdateAction {
   }
 
   /// Called only from `Idle`, or from the test fetch that holds `Checking`.
-  Future<void> _download(String tag, String name) async {
+  Future<void> _download(
+    String tag,
+    String name, {
+    bool showStartBanner = true,
+  }) async {
     final cancelToken = CancelToken();
     _cancelToken = cancelToken;
     _state = UpdateDownloading(tag);
-    dialogs.showBanner(currentAppLocalizations.updateDownloadStarted);
+    if (showStartBanner) {
+      dialogs.showBanner(currentAppLocalizations.updateDownloadStarted);
+    }
     try {
       final directory = await appPath.updateDirPath;
       await clearUpdateDownloads();

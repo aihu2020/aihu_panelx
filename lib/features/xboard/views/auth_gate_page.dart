@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -12,14 +13,142 @@ import '../xboard_strings.dart';
 
 enum _AuthMode { login, register, forget }
 
-class XboardAuthGatePage extends ConsumerStatefulWidget {
+Future<void> showXboardAuthModal(BuildContext context) {
+  return showFloatingDialog<void>(
+    context: context,
+    child: const _XboardAuthModal(),
+  );
+}
+
+class XboardAndroidGuestGate extends StatefulWidget {
+  const XboardAndroidGuestGate({
+    super.key,
+    required this.locked,
+    required this.child,
+  });
+
+  final bool locked;
+  final Widget child;
+
+  @override
+  State<XboardAndroidGuestGate> createState() => _XboardAndroidGuestGateState();
+}
+
+class _XboardAndroidGuestGateState extends State<XboardAndroidGuestGate> {
+  bool _dialogOpen = false;
+
+  Future<void> _openAuth() async {
+    if (!widget.locked || _dialogOpen || !mounted) {
+      return;
+    }
+    _dialogOpen = true;
+    try {
+      await showXboardAuthModal(context);
+    } finally {
+      if (mounted) {
+        _dialogOpen = false;
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        AbsorbPointer(absorbing: widget.locked, child: widget.child),
+        if (widget.locked)
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => unawaited(_openAuth()),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class XboardAuthGatePage extends StatelessWidget {
   const XboardAuthGatePage({super.key});
 
   @override
-  ConsumerState<XboardAuthGatePage> createState() => _XboardAuthGatePageState();
+  Widget build(BuildContext context) {
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    return AppBackground(
+      child: Surface(
+        color: Colors.transparent,
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: keyboardInset),
+            child: Center(
+              child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 24,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: const _XboardAuthContent(modal: false),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _XboardAuthGatePageState extends ConsumerState<XboardAuthGatePage> {
+class _XboardAuthModal extends ConsumerWidget {
+  const _XboardAuthModal();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(xboardAuthProvider.select((state) => state.isLoggedIn), (
+      _,
+      loggedIn,
+    ) {
+      if (loggedIn && context.mounted) {
+        Navigator.of(context).pop();
+      }
+    });
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboardInset),
+      child: Center(
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Surface(
+              color: Colors.transparent,
+              child: _XboardAuthContent(
+                modal: true,
+                onClose: () => Navigator.of(context).pop(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _XboardAuthContent extends ConsumerStatefulWidget {
+  const _XboardAuthContent({required this.modal, this.onClose});
+
+  final bool modal;
+  final VoidCallback? onClose;
+
+  @override
+  ConsumerState<_XboardAuthContent> createState() => _XboardAuthContentState();
+}
+
+class _XboardAuthContentState extends ConsumerState<_XboardAuthContent> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -156,9 +285,7 @@ class _XboardAuthGatePageState extends ConsumerState<XboardAuthGatePage> {
         setState(() => _error = error.toString());
       }
     } finally {
-      if (mounted) {
-        setState(() => _submitting = false);
-      }
+      if (mounted) setState(() => _submitting = false);
     }
   }
 
@@ -168,11 +295,7 @@ class _XboardAuthGatePageState extends ConsumerState<XboardAuthGatePage> {
       mainAxisSize: MainAxisSize.min,
       spacing: 8,
       children: [
-        Image.asset(
-          'assets/images/icon.png',
-          width: 76,
-          height: 76,
-        ),
+        Image.asset('assets/images/icon.png', width: 76, height: 76),
         const SizedBox(height: 4),
         Text(
           xboardAppName,
@@ -187,6 +310,46 @@ class _XboardAuthGatePageState extends ConsumerState<XboardAuthGatePage> {
               .of(context)
               .copyWith(color: colorScheme.onSurfaceVariant),
         ),
+      ],
+    );
+  }
+
+  Widget _buildModalHeader(BuildContext context, XboardStrings strings) {
+    final colorScheme = context.colorScheme;
+    return Row(
+      spacing: 12,
+      children: [
+        Image.asset('assets/images/icon.png', width: 38, height: 38),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Text(
+                strings.loginRequiredTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.headline
+                    .of(context, emphasized: true)
+                    .copyWith(color: colorScheme.onSurface),
+              ),
+              Text(
+                strings.loginRequiredSubtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.caption1
+                    .of(context)
+                    .copyWith(color: colorScheme.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+        if (widget.onClose case final onClose?)
+          IconButton(
+            tooltip: strings.close,
+            onPressed: onClose,
+            icon: const GlyphIcon(AppGlyphs.close),
+          ),
       ],
     );
   }
@@ -327,86 +490,90 @@ class _XboardAuthGatePageState extends ConsumerState<XboardAuthGatePage> {
       _AuthMode.forget => strings.resetPassword,
     };
 
-    return AppBackground(
-      child: Surface(
-        color: Colors.transparent,
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 20,
-                  children: [
-                    _buildHeader(context, guestConfig.appDescription),
-                    AppCardBackdrop(
-                      borderRadius: AppRadius.all(AppCorner.xl),
-                      padding: const EdgeInsets.all(20),
-                      child: Form(
-                      key: _formKey,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 14,
-                        children: [
-                          SegmentedControl<_AuthMode>(
-                            segments: [
-                              (_AuthMode.login, strings.login),
-                              (_AuthMode.register, strings.register),
-                              (_AuthMode.forget, strings.resetPassword),
-                            ],
-                            value: _mode,
-                            onChanged: _switchMode,
-                          ),
-                          const SizedBox(height: 2),
-                          ..._buildFormFields(
-                            strings,
-                            requireEmailCode: guestConfig.isEmailVerify,
-                            requireInvite: guestConfig.isInviteForce,
-                          ),
-                          if (_error != null)
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: ShapeDecoration(
-                                color: colorScheme.errorContainer,
-                                shape: AppShape.all(AppCorner.md),
-                              ),
-                              child: Text(
-                                _error!,
-                                style: AppTextStyle.footnote
-                                    .of(context)
-                                    .copyWith(
-                                      color: colorScheme.onErrorContainer,
-                                    ),
-                              ),
-                            ),
-                          const SizedBox(height: 2),
-                          SizedBox(
-                            height: 46,
-                            child: FilledButton(
-                              onPressed: _submitting ? null : _submit,
-                              child: _submitting
-                                  ? ActivityIndicator(
-                                      size: 18,
-                                      color: colorScheme.onPrimary,
-                                    )
-                                  : Text(submitText),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  ],
-                ),
+    final formBody = Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          if (widget.modal) _buildModalHeader(context, strings),
+          SegmentedControl<_AuthMode>(
+            segments: [
+              (_AuthMode.login, strings.login),
+              (_AuthMode.register, strings.register),
+              (_AuthMode.forget, strings.resetPassword),
+            ],
+            value: _mode,
+            onChanged: _switchMode,
+          ),
+          const SizedBox(height: 2),
+          ..._buildFormFields(
+            strings,
+            requireEmailCode: guestConfig.isEmailVerify,
+            requireInvite: guestConfig.isInviteForce,
+          ),
+          if (_error != null)
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: ShapeDecoration(
+                color: colorScheme.errorContainer,
+                shape: AppShape.all(AppCorner.md),
+              ),
+              child: Text(
+                _error!,
+                style: AppTextStyle.footnote
+                    .of(context)
+                    .copyWith(color: colorScheme.onErrorContainer),
               ),
             ),
+          const SizedBox(height: 2),
+          SizedBox(
+            height: 46,
+            child: FilledButton(
+              onPressed: _submitting ? null : _submit,
+              child: _submitting
+                  ? ActivityIndicator(
+                      size: 18,
+                      color: colorScheme.onPrimary,
+                    )
+                  : Text(submitText),
+            ),
           ),
-        ),
+        ],
       ),
+    );
+
+    if (widget.modal) {
+      return Container(
+        padding: const EdgeInsets.all(20),
+        decoration: ShapeDecoration(
+          color: SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme),
+          shape: AppShape.all(AppCorner.xl),
+          shadows: [
+            BoxShadow(
+              color: colorScheme.shadow.withValues(alpha: 0.22),
+              blurRadius: 28,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: formBody,
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 20,
+      children: [
+        _buildHeader(context, guestConfig.appDescription),
+        AppCardBackdrop(
+          borderRadius: AppRadius.all(AppCorner.xl),
+          padding: const EdgeInsets.all(20),
+          child: formBody,
+        ),
+      ],
     );
   }
 }

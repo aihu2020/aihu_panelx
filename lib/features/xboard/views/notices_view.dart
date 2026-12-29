@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../xboard_models.dart';
 import '../xboard_providers.dart';
 import '../xboard_strings.dart';
+import 'markdown_view.dart';
 
 class XboardNoticeBanner extends ConsumerWidget {
   const XboardNoticeBanner({super.key});
@@ -138,15 +139,15 @@ class _NoticeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final body = stripHtmlTags(notice.content);
     final date = notice.displayDate?.show;
+    final imgUrl = notice.imgUrl?.trim();
     return AppCardBackdrop(
       borderRadius: AppRadius.all(AppCorner.lg),
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
-        spacing: 8,
+        spacing: 10,
         children: [
           Row(
             spacing: 8,
@@ -176,13 +177,17 @@ class _NoticeCard extends StatelessWidget {
                 for (final tag in notice.tags) Chip(label: tag),
               ],
             ),
-          if (body.isNotEmpty)
-            SelectableText(
-              body,
-              style: AppTextStyle.subheadline
-                  .of(context)
-                  .copyWith(color: colorScheme.onSurfaceVariant),
+          if (imgUrl != null && imgUrl.isNotEmpty)
+            ClipRSuperellipse(
+              borderRadius: AppRadius.all(AppCorner.md),
+              child: Image.network(
+                imgUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
             ),
+          if (notice.content.trim().isNotEmpty)
+            XboardMarkdownView(data: notice.content),
         ],
       ),
     );
