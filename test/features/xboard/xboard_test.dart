@@ -140,7 +140,7 @@ void main() {
         normalizeMarkdownSource(
           '<h3>Notice</h3><p><b>Bold</b> and <a href="https://example.com">link</a></p>',
         ),
-        '### Notice\n**Bold** and [link](https://example.com)',
+        '### Notice\n\n**Bold** and [link](https://example.com)',
       );
     });
   });
