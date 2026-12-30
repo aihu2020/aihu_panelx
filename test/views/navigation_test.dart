@@ -48,6 +48,7 @@ void main() {
       PageLabel.logs,
       PageLabel.usage,
       PageLabel.tools,
+      PageLabel.mine,
     ]);
     expect(labelsFor(NavigationItemMode.desktop, capturing: true), [
       PageLabel.dashboard,
@@ -57,6 +58,7 @@ void main() {
       PageLabel.logs,
       PageLabel.usage,
       PageLabel.tools,
+      PageLabel.mine,
     ]);
   });
 
@@ -92,6 +94,7 @@ void main() {
       PageLabel.proxies,
       PageLabel.profiles,
       PageLabel.tools,
+      PageLabel.mine,
     ]);
     expect(
       labelsFor(NavigationItemMode.moreFull),
@@ -104,6 +107,7 @@ void main() {
       PageLabel.proxies,
       PageLabel.profiles,
       PageLabel.tools,
+      PageLabel.mine,
     ]);
     expect(
       labelsFor(NavigationItemMode.moreFull, capturing: true),

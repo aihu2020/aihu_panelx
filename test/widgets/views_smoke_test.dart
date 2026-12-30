@@ -53,6 +53,7 @@ void main() {
     'resources': const ResourcesView(),
     'logs': const LogsView(),
     'tools': const ToolsView(),
+    'mine': const MineView(),
     'general settings': const GeneralView(),
     'dns config': const DnsView(),
     'ntp config': NtpView(1),

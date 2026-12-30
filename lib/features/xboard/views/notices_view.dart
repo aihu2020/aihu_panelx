@@ -149,10 +149,12 @@ class _NoticeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final date = notice.displayDate?.show;
-    final imgUrl = notice.imgUrl?.trim();
-    return AppCardBackdrop(
-      borderRadius: AppRadius.all(AppCorner.lg),
-      clipBehavior: Clip.antiAlias,
+    final rawImgUrl = notice.imgUrl?.trim();
+    final bgUrl = rawImgUrl != null && rawImgUrl.isNotEmpty ? rawImgUrl : null;
+    final dateColor = bgUrl != null
+        ? colorScheme.onSurface.withValues(alpha: 0.78)
+        : colorScheme.onSurfaceVariant;
+    final body = Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,7 +177,7 @@ class _NoticeCard extends StatelessWidget {
                   date,
                   style: AppTextStyle.caption1
                       .of(context)
-                      .copyWith(color: colorScheme.onSurfaceVariant),
+                      .copyWith(color: dateColor),
                 ),
             ],
           ),
@@ -187,24 +189,65 @@ class _NoticeCard extends StatelessWidget {
                 for (final tag in notice.tags) Chip(label: tag),
               ],
             ),
-          if (imgUrl != null && imgUrl.isNotEmpty)
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 220),
-              child: SizedBox(
-                width: double.infinity,
-                child: ClipRSuperellipse(
-                  borderRadius: AppRadius.all(AppCorner.md),
-                  child: Image.network(
-                    imgUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
-                ),
-              ),
-            ),
           if (notice.content.trim().isNotEmpty)
             XboardMarkdownView(data: notice.content),
         ],
+      ),
+    );
+    return AppCardBackdrop(
+      borderRadius: AppRadius.all(AppCorner.lg),
+      clipBehavior: Clip.antiAlias,
+      child: bgUrl != null
+          ? Stack(
+              fit: StackFit.passthrough,
+              children: [
+                Positioned.fill(child: _NoticeBackgroundImage(url: bgUrl)),
+                body,
+              ],
+            )
+          : body,
+    );
+  }
+}
+
+class _NoticeBackgroundImage extends StatelessWidget {
+  const _NoticeBackgroundImage({required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final isDark = colorScheme.brightness == Brightness.dark;
+    final surface = SurfaceLevel.card.colorOf(colorScheme);
+    return IgnorePointer(
+      child: Image.network(
+        url,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+        frameBuilder: (_, child, frame, wasSynchronouslyLoaded) {
+          if (frame == null && !wasSynchronouslyLoaded) {
+            return const SizedBox.shrink();
+          }
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              Opacity(opacity: isDark ? 0.40 : 0.38, child: child),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      surface.withValues(alpha: isDark ? 0.30 : 0.25),
+                      surface.withValues(alpha: isDark ? 0.50 : 0.45),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

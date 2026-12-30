@@ -1,12 +1,9 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/features/xboard/views/account_section.dart';
-import 'package:fl_clash/features/xboard/xboard_providers.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/about.dart';
 import 'package:fl_clash/views/access.dart';
 import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/hotkey.dart';
@@ -18,8 +15,6 @@ import 'config/dns.dart';
 import 'config/mitm.dart';
 import 'config/network.dart';
 import 'config/tailscale.dart';
-import 'developer.dart';
-import 'disclaimer.dart';
 import 'theme.dart';
 
 class ToolsView extends ConsumerStatefulWidget {
@@ -53,17 +48,6 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     );
   }
 
-  Widget _getOtherList(bool enableDeveloperMode) {
-    return generateSection(
-      title: context.appLocalizations.other,
-      items: [
-        const _DisclaimerItem(),
-        if (enableDeveloperMode) const _DeveloperItem(),
-        const _InfoItem(),
-      ],
-    );
-  }
-
   Widget _getCoreList() {
     return generateSection(
       title: context.appLocalizations.coreGroup,
@@ -90,26 +74,18 @@ class _ToolViewState extends ConsumerState<ToolsView> {
 
   @override
   Widget build(BuildContext context) {
-    final developerMode = ref.watch(
-      appSettingProvider.select((state) => state.developerMode),
-    );
-    final isLoggedIn = ref.watch(
-      xboardAuthProvider.select((state) => state.isLoggedIn),
-    );
     final navigation = ref
         .watch(moreToolsSelectorStateProvider)
         .navigationItems;
     final items = [
-      if (isLoggedIn) const XboardAccountSection(),
       if (navigation.isNotEmpty)
         generateSection(items: navigation.map(_buildNavigationMenuItem)),
       _getCoreList(),
       const MitmSection(),
       _getSettingList(),
-      _getOtherList(developerMode),
     ];
     return Scaffold(
-      title: context.appLocalizations.tools,
+      title: context.appLocalizations.settings,
       isLoading: ref.watch(loadingProvider(LoadingTag.mitm)),
       body: Builder(
         builder: (context) => SectionsView.builder(
@@ -232,45 +208,6 @@ class _DnsItem extends StatelessWidget {
       leading: const GlyphIcon(AppGlyphs.dns),
       title: const Text('DNS'),
       widget: const DnsView(),
-    );
-  }
-}
-
-class _DisclaimerItem extends StatelessWidget {
-  const _DisclaimerItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.gavel),
-      title: Text(context.appLocalizations.disclaimer),
-      widget: const DisclaimerView(),
-    );
-  }
-}
-
-class _InfoItem extends StatelessWidget {
-  const _InfoItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.info),
-      title: Text(context.appLocalizations.about),
-      widget: const AboutView(),
-    );
-  }
-}
-
-class _DeveloperItem extends StatelessWidget {
-  const _DeveloperItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.cpu),
-      title: Text(context.appLocalizations.developerMode),
-      widget: const DeveloperView(),
     );
   }
 }

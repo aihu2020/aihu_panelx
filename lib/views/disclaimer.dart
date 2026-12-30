@@ -150,28 +150,23 @@ class _DisclaimerIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: context.raisedSurfaceLevel.colorOf(colorScheme),
-        shape: AppShape.xl,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            GlyphIcon(AppGlyphs.gavel, size: 28, color: colorScheme.primary),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                text,
-                style: AppTextStyle.subheadline
-                    .of(context)
-                    .copyWith(color: colorScheme.onSurfaceVariant, height: 1.6),
-              ),
+    return AppCardBackdrop(
+      borderRadius: AppRadius.xl,
+      padding: const EdgeInsets.all(20),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GlyphIcon(AppGlyphs.gavel, size: 28, color: colorScheme.primary),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              text,
+              style: AppTextStyle.subheadline
+                  .of(context)
+                  .copyWith(color: colorScheme.onSurface, height: 1.6),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -194,38 +189,47 @@ class _DisclaimerTerm extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(top: 28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: context.raisedSurfaceLevel.colorOf(colorScheme),
-                  shape: AppShape.full,
-                ),
-                child: SizedBox.square(
-                  dimension: _badgeSize,
-                  child: Center(
-                    child: Text(
-                      '$index',
-                      style: AppTextStyle.caption1
-                          .of(context, emphasized: true)
-                          .copyWith(color: colorScheme.onSurfaceVariant),
+      padding: const EdgeInsets.only(top: 12),
+      child: AppCardBackdrop(
+        borderRadius: AppRadius.lg,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: colorScheme.primaryContainer,
+                    shape: AppShape.full,
+                  ),
+                  child: SizedBox.square(
+                    dimension: _badgeSize,
+                    child: Center(
+                      child: Text(
+                        '$index',
+                        style: AppTextStyle.caption1
+                            .of(context, emphasized: true)
+                            .copyWith(color: colorScheme.primary),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(title, style: AppTextStyle.headline.of(context)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _TermParagraphs(content),
-        ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: AppTextStyle.headline
+                        .of(context, emphasized: true)
+                        .copyWith(color: colorScheme.onSurface),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _TermParagraphs(content),
+          ],
+        ),
       ),
     );
   }
@@ -238,9 +242,10 @@ class _TermParagraphs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppTextStyle.subheadline
-        .of(context)
-        .copyWith(color: context.colorScheme.onSurfaceVariant, height: 1.6);
+    final style = AppTextStyle.subheadline.of(context).copyWith(
+      color: context.colorScheme.onSurface.withValues(alpha: 0.86),
+      height: 1.6,
+    );
     final paragraphs = text.split('\n\n');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

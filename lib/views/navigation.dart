@@ -69,9 +69,15 @@ class Navigation implements NavigationPort {
             : [NavigationItemMode.more],
       ),
       NavigationItem(
-        glyph: AppGlyphs.tools,
+        glyph: AppGlyphs.settings,
         label: PageLabel.tools,
         builder: (_) => const ToolsView(),
+        modes: [NavigationItemMode.desktop, NavigationItemMode.mobile],
+      ),
+      NavigationItem(
+        glyph: AppGlyphs.account,
+        label: PageLabel.mine,
+        builder: (_) => const MineView(),
         modes: [NavigationItemMode.desktop, NavigationItemMode.mobile],
       ),
     ];
