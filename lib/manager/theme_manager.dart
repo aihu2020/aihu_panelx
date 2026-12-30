@@ -21,13 +21,7 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
   final fontFamily = ref.watch(
     themeSettingProvider.select((state) => state.fontFamily),
   );
-  final cardMode = ref.watch(
-    themeSettingProvider.select((state) => state.cardMode),
-  );
-  final colorScheme = applyCardModeColorScheme(
-    ref.watch(genColorSchemeProvider(brightness)),
-    cardMode,
-  );
+  final colorScheme = ref.watch(genColorSchemeProvider(brightness));
   final locales = [
     ?getLocaleForString(locale),
     ...WidgetsBinding.instance.platformDispatcher.locales,
@@ -35,7 +29,6 @@ ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
   final inputs = (
     platform: defaultTargetPlatform,
     fontFamily: fontFamily,
-    cardMode: cardMode,
     colorScheme: colorScheme,
     locales: locales.join(','),
   );

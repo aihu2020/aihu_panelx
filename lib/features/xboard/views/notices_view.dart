@@ -25,8 +25,10 @@ class XboardNoticeBanner extends ConsumerWidget {
     final latest = notices.first;
     final strings = XboardStrings.of(context);
     final colorScheme = context.colorScheme;
-    return Card(
+    final mode = effectiveCardModeOf(context);
+    final card = Card(
       radius: AppCorner.lg,
+      fill: mode == CardMode.original ? null : Colors.transparent,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       onPressed: () {
         unawaited(BaseNavigator.push(context, const XboardNoticesView()));
@@ -81,6 +83,13 @@ class XboardNoticeBanner extends ConsumerWidget {
           ),
         ],
       ),
+    );
+    if (mode == CardMode.original) {
+      return card;
+    }
+    return AppCardBackdrop(
+      borderRadius: AppRadius.all(AppCorner.lg),
+      child: card,
     );
   }
 }
@@ -143,6 +152,7 @@ class _NoticeCard extends StatelessWidget {
     final imgUrl = notice.imgUrl?.trim();
     return AppCardBackdrop(
       borderRadius: AppRadius.all(AppCorner.lg),
+      clipBehavior: Clip.antiAlias,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,12 +188,18 @@ class _NoticeCard extends StatelessWidget {
               ],
             ),
           if (imgUrl != null && imgUrl.isNotEmpty)
-            ClipRSuperellipse(
-              borderRadius: AppRadius.all(AppCorner.md),
-              child: Image.network(
-                imgUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 220),
+              child: SizedBox(
+                width: double.infinity,
+                child: ClipRSuperellipse(
+                  borderRadius: AppRadius.all(AppCorner.md),
+                  child: Image.network(
+                    imgUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
               ),
             ),
           if (notice.content.trim().isNotEmpty)

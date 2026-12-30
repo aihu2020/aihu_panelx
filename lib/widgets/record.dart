@@ -426,53 +426,61 @@ class FigureCard extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: caption,
     );
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
+      children: [
+        if (dot != null)
+          Row(
+            spacing: 6,
+            children: [
+              DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: dot,
+                  shape: AppShape.circle,
+                ),
+                child: const SizedBox.square(dimension: 8),
+              ),
+              Flexible(child: labelText),
+            ],
+          )
+        else if (glyph == null)
+          labelText
+        else
+          Row(
+            spacing: 4,
+            children: [
+              GlyphIcon(
+                glyph,
+                size: footnoteGlyphSize,
+                color: caption.color,
+              ),
+              Flexible(child: labelText),
+            ],
+          ),
+        Text(
+          figure,
+          maxLines: 1,
+          style: AppTextStyle.headline
+              .of(context, emphasized: true)
+              .toTabular,
+        ),
+        ...below,
+      ],
+    );
+    final useBackdrop =
+        context.surfaceLevel == SurfaceLevel.page &&
+        effectiveCardModeOf(context) != CardMode.original;
+    if (useBackdrop) {
+      return AppCardBackdrop(
+        borderRadius: AppRadius.all(AppCorner.lg),
+        padding: figureCardPadding,
+        child: SurfaceScope(level: SurfaceLevel.card, child: content),
+      );
+    }
     return Card(
       shape: AppShape.all(AppCorner.lg),
-      child: Padding(
-        padding: figureCardPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 2,
-          children: [
-            if (dot != null)
-              Row(
-                spacing: 6,
-                children: [
-                  DecoratedBox(
-                    decoration: ShapeDecoration(
-                      color: dot,
-                      shape: AppShape.circle,
-                    ),
-                    child: const SizedBox.square(dimension: 8),
-                  ),
-                  Flexible(child: labelText),
-                ],
-              )
-            else if (glyph == null)
-              labelText
-            else
-              Row(
-                spacing: 4,
-                children: [
-                  GlyphIcon(
-                    glyph,
-                    size: footnoteGlyphSize,
-                    color: caption.color,
-                  ),
-                  Flexible(child: labelText),
-                ],
-              ),
-            Text(
-              figure,
-              maxLines: 1,
-              style: AppTextStyle.headline
-                  .of(context, emphasized: true)
-                  .toTabular,
-            ),
-            ...below,
-          ],
-        ),
-      ),
+      child: Padding(padding: figureCardPadding, child: content),
     );
   }
 }

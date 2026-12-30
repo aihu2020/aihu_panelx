@@ -114,6 +114,14 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           ),
         if (!editing)
           IconButtonData(
+            glyph: AppGlyphs.palette,
+            tooltip: appLocalizations.theme,
+            onPressed: () {
+              unawaited(showThemePresetDialog(context));
+            },
+          ),
+        if (!editing)
+          IconButtonData(
             glyph: AppGlyphs.edit,
             tooltip: appLocalizations.edit,
             onPressed: () => _edit(layout),
@@ -205,18 +213,6 @@ class _FlowDashboard extends ConsumerWidget {
               ),
               child: const XboardDashboardHeader(),
             ),
-          Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: DashboardEditBadge.room.start,
-              end: DashboardEditBadge.room.end,
-              top: loggedIn ? 0 : DashboardEditBadge.room.top,
-              bottom: gap,
-            ),
-            child: SizedBox(
-              height: DashboardRowHeights.of(context).control,
-              child: const ThemePresetBar(),
-            ),
-          ),
           DashboardFlow(
             platform: platform,
             widgets: [
@@ -374,7 +370,7 @@ class _DesktopDashboard extends ConsumerWidget {
           (2, ProxyGroupsSummaryCard()),
         ]);
         final cellsTop =
-            padding.top + heights.top + heights.control * 2 + gap * 3;
+            padding.top + heights.top + heights.control + gap * 2;
         final rowsHeight = cellsTop + heights.middle + gap + padding.bottom;
         final tablesFit = constraints.maxHeight >= rowsHeight + tablesHeight;
         final fills = constraints.maxHeight >= rowsHeight + heights.summary;
@@ -392,7 +388,6 @@ class _DesktopDashboard extends ConsumerWidget {
                     children: [
                       SizedBox(height: heights.top, child: _topRow(row)),
                       fixed(heights.control, row([(2, const OutboundModeBar()), ...switches])),
-                      fixed(heights.control, const ThemePresetBar()),
                       SizedBox(
                         height: heights.middle,
                         child: AbsorbPointer(
@@ -541,15 +536,6 @@ class _MobileDashboard extends ConsumerWidget {
                         ),
                         child: const XboardDashboardHeader(),
                       ),
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: DashboardEditBadge.room.start,
-                        end: DashboardEditBadge.room.end,
-                        top: loggedIn ? 0 : DashboardEditBadge.room.top,
-                        bottom: gap,
-                      ),
-                      child: const ThemePresetCard(),
-                    ),
                     DashboardFlow(
                       platform: platform,
                       widgets: [

@@ -382,16 +382,23 @@ class _GroupSliverState extends ConsumerState<_GroupSliver>
       if (unfolded) {
         _rowExtent = extent;
       }
-      final cardMode = CardModeScope.of(context);
+      final cardMode = effectiveCardModeOf(context);
+      final bottomCorner = AppCorner.xl.ap(context);
       rows = UnfoldSliver(
         motion: _controller,
         unfoldingExtent: unfoldingExtent,
-        reach: cardMode == CardMode.original ? AppCorner.xl.ap(context) : 0,
+        reach: cardMode == CardMode.original ? bottomCorner : 0,
+        cardMode: cardMode,
+        backdropRadius: AppRadius.vertical(
+          top: AppCorner.none,
+          bottom: bottomCorner,
+        ),
+        colorScheme: context.colorScheme,
         decoration: ShapeDecoration(
           color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
           shape: AppShape.vertical(
             top: AppCorner.none,
-            bottom: AppCorner.xl.ap(context),
+            bottom: bottomCorner,
           ),
         ),
         sliver: SliverMainAxisGroup(
@@ -565,30 +572,28 @@ class ListHeader extends ConsumerWidget {
         onChange(groupName);
       },
     );
-    final cardMode = CardModeScope.of(context);
-    final rawColor = level.colorOf(colorScheme);
-    final fillColor = switch (cardMode) {
-      CardMode.original => rawColor,
-      CardMode.frosted => rawColor.withValues(alpha: 0.70),
-      CardMode.liquidGlass => rawColor.withValues(alpha: 0.52),
-    };
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: fillColor,
-        shape: AppShape.vertical(
-          top: radius,
-          bottom: unfolded ? radius * floating : radius,
+    final cardMode = effectiveCardModeOf(context);
+    final bottomRadius = unfolded ? radius * floating : radius;
+    final shadows = lift == 0 ? const <BoxShadow>[] : _floatingShadows(colorScheme, lift);
+    final headerContent = Padding(
+      padding: const EdgeInsets.all(_headerButtonInset),
+      child: SurfaceScope(level: SurfaceLevel.values[level.index - 1], child: card),
+    );
+    if (cardMode == CardMode.original) {
+      return DecoratedBox(
+        decoration: ShapeDecoration(
+          color: level.colorOf(colorScheme),
+          shape: AppShape.vertical(top: radius, bottom: bottomRadius),
+          shadows: shadows.isEmpty ? null : shadows,
         ),
-        shadows: lift == 0 ? null : _floatingShadows(colorScheme, lift),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(_headerButtonInset),
-        child: SurfaceScope(
-          // Card fills one level above its scope.
-          level: SurfaceLevel.values[level.index - 1],
-          child: card,
-        ),
-      ),
+        child: headerContent,
+      );
+    }
+    return AppCardBackdrop(
+      borderRadius: AppRadius.vertical(top: radius, bottom: bottomRadius),
+      shadows: shadows,
+      drawBottomEdge: !unfolded || floating > 0.01,
+      child: headerContent,
     );
   }
 }

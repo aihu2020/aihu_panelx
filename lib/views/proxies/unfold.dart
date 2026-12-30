@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:fl_clash/ui/ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -15,6 +16,9 @@ class UnfoldSliver extends SingleChildRenderObjectWidget {
     required this.unfoldingExtent,
     required this.reach,
     required this.decoration,
+    this.cardMode = CardMode.original,
+    this.backdropRadius = BorderRadius.zero,
+    this.colorScheme,
     required Widget sliver,
   }) : super(child: sliver);
 
@@ -22,6 +26,9 @@ class UnfoldSliver extends SingleChildRenderObjectWidget {
   final double unfoldingExtent;
   final double reach;
   final Decoration decoration;
+  final CardMode cardMode;
+  final BorderRadius backdropRadius;
+  final ColorScheme? colorScheme;
 
   @override
   RenderUnfoldSliver createRenderObject(BuildContext context) =>
@@ -30,6 +37,10 @@ class UnfoldSliver extends SingleChildRenderObjectWidget {
         unfoldingExtent: unfoldingExtent,
         reach: reach,
         decoration: decoration,
+        cardMode: cardMode,
+        backdropRadius: backdropRadius,
+        colorScheme: colorScheme,
+        textDirection: Directionality.of(context),
         configuration: createLocalImageConfiguration(context),
       );
 
@@ -43,6 +54,10 @@ class UnfoldSliver extends SingleChildRenderObjectWidget {
       ..unfoldingExtent = unfoldingExtent
       ..reach = reach
       ..decoration = decoration
+      ..cardMode = cardMode
+      ..backdropRadius = backdropRadius
+      ..colorScheme = colorScheme
+      ..textDirection = Directionality.of(context)
       ..configuration = createLocalImageConfiguration(context);
   }
 }
@@ -53,14 +68,23 @@ class RenderUnfoldSliver extends RenderProxySliver {
     required double unfoldingExtent,
     required double reach,
     required Decoration decoration,
+    required CardMode cardMode,
+    required BorderRadius backdropRadius,
+    required ColorScheme? colorScheme,
+    required TextDirection textDirection,
     required ImageConfiguration configuration,
   }) : _motion = motion,
        _unfoldingExtent = unfoldingExtent,
        _reach = reach,
        _decoration = decoration,
+       _cardMode = cardMode,
+       _backdropRadius = backdropRadius,
+       _colorScheme = colorScheme,
+       _textDirection = textDirection,
        _configuration = configuration;
 
   final _clipLayer = LayerHandle<ClipRectLayer>();
+  final _backdropLayer = LayerHandle<AppCardBackdropLayer>();
   BoxPainter? _painter;
 
   Animation<double> _motion;
@@ -107,6 +131,35 @@ class RenderUnfoldSliver extends RenderProxySliver {
     markNeedsPaint();
   }
 
+  CardMode _cardMode;
+  set cardMode(CardMode value) {
+    if (value == _cardMode) return;
+    _cardMode = value;
+    markNeedsCompositingBitsUpdate();
+    markNeedsPaint();
+  }
+
+  BorderRadius _backdropRadius;
+  set backdropRadius(BorderRadius value) {
+    if (value == _backdropRadius) return;
+    _backdropRadius = value;
+    markNeedsPaint();
+  }
+
+  ColorScheme? _colorScheme;
+  set colorScheme(ColorScheme? value) {
+    if (value == _colorScheme) return;
+    _colorScheme = value;
+    markNeedsPaint();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsPaint();
+  }
+
   ImageConfiguration _configuration;
   set configuration(ImageConfiguration value) {
     if (value == _configuration) {
@@ -115,6 +168,10 @@ class RenderUnfoldSliver extends RenderProxySliver {
     _configuration = value;
     markNeedsPaint();
   }
+
+  @override
+  bool get alwaysNeedsCompositing =>
+      _cardMode != CardMode.original || super.alwaysNeedsCompositing;
 
   double get _shown => _unfoldingExtent * max(_motion.value, 0.0);
 
@@ -149,6 +206,7 @@ class RenderUnfoldSliver extends RenderProxySliver {
   @override
   void dispose() {
     _clipLayer.layer = null;
+    _backdropLayer.layer = null;
     _painter?.dispose();
     super.dispose();
   }
@@ -194,22 +252,54 @@ class RenderUnfoldSliver extends RenderProxySliver {
     );
   }
 
+  void _paintBackground(PaintingContext context, Offset origin, Size size) {
+    final scheme = _colorScheme;
+    if (_cardMode == CardMode.original || scheme == null) {
+      _backdropLayer.layer = null;
+      final painter = _painter ??= _decoration.createBoxPainter(markNeedsPaint);
+      painter.paint(context.canvas, origin, _configuration.copyWith(size: size));
+      return;
+    }
+    if (size.isEmpty) {
+      _backdropLayer.layer = null;
+      return;
+    }
+    final rect = origin & size;
+    var layer = _backdropLayer.layer;
+    if (layer == null || layer.canvasBounds != rect) {
+      layer = AppCardBackdropLayer(rect);
+      _backdropLayer.layer = layer;
+    }
+    final isGlass = _cardMode == CardMode.liquidGlass;
+    layer
+      ..borderRadius = _backdropRadius
+      ..color = cardBackdropFill(scheme, _cardMode)
+      ..side = isGlass ? BorderSide.none : frostedCardBorderSide(scheme)
+      ..liquidGlass = isGlass
+      ..brightness = scheme.brightness
+      ..shadows = const []
+      ..drawTopEdge = false
+      ..drawBottomEdge = true
+      ..textDirection = _textDirection;
+    context.addLayer(layer);
+  }
+
   @override
   void paint(PaintingContext context, Offset offset) {
     final child = this.child;
     if (child == null || !geometry!.visible) {
+      _backdropLayer.layer = null;
       return;
     }
-    final painter = _painter ??= _decoration.createBoxPainter(markNeedsPaint);
     final top = offset.translate(0, -constraints.scrollOffset);
     final width = constraints.crossAxisExtent;
     if (_motion.isCompleted) {
       final overlap = max(0.0, constraints.overlap);
       void paintBody(PaintingContext context, Offset paintOffset) {
-        painter.paint(
-          context.canvas,
+        _paintBackground(
+          context,
           paintOffset.translate(0, -constraints.scrollOffset),
-          _configuration.copyWith(size: Size(width, geometry!.scrollExtent)),
+          Size(width, geometry!.scrollExtent),
         );
         context.paintChild(child, paintOffset);
       }
@@ -230,11 +320,7 @@ class RenderUnfoldSliver extends RenderProxySliver {
       return;
     }
     final shown = _shown;
-    painter.paint(
-      context.canvas,
-      top.translate(0, -_reach),
-      _configuration.copyWith(size: Size(width, shown + _reach)),
-    );
+    _paintBackground(context, top.translate(0, -_reach), Size(width, shown + _reach));
     _clipLayer.layer = context.pushClipRect(
       needsCompositing,
       offset,

@@ -42,7 +42,7 @@ class Dialogs {
   }) async {
     return showFloatingDialog<T>(
       context: context ?? _context,
-      child: child,
+      child: LiquidGlassScope(enabled: false, child: child),
       dismissible: dismissible ?? true,
     );
   }

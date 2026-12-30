@@ -190,16 +190,46 @@ class ProxyCard extends ConsumerWidget {
             (profile) => profile?.type == ProfileType.custom,
           ),
         );
-        final cardMode = CardModeScope.of(context);
-        final nestedFill =
-            context.surfaceLevel != SurfaceLevel.page &&
-                cardMode != CardMode.original
-            ? context.raisedSurfaceLevel
-                  .colorOf(context.colorScheme)
-                  .withValues(
-                    alpha: cardMode == CardMode.frosted ? 0.68 : 0.48,
-                  )
-            : null;
+        final cardMode = effectiveCardModeOf(context);
+        final onPage = context.surfaceLevel == SurfaceLevel.page;
+        final useBackdrop = onPage && cardMode != CardMode.original;
+        final cardFill = useBackdrop
+            ? Colors.transparent
+            : (!onPage && cardMode != CardMode.original
+                  ? context.raisedSurfaceLevel
+                        .colorOf(context.colorScheme)
+                        .withValues(
+                          alpha: cardMode == CardMode.frosted ? 0.68 : 0.48,
+                        )
+                  : null);
+        final card = Card(
+          radius: AppCorner.lg,
+          enterActionsOnRight: true,
+          key: key,
+          fill: cardFill,
+          onPressed: () => _handleSelect(ref),
+          isSelected: inUse,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
+                children: [
+                  Expanded(child: proxyNameText),
+                  if (pinned)
+                    SelectionBadge(glyph: Glyphs.pin, tonal: !inUse)
+                  else if (inUse)
+                    const SelectionBadge(),
+                ],
+              ),
+              const SizedBox(height: 8),
+              details,
+            ],
+          ),
+        );
         return ContextMenuRegion(
           menuItems: _menuItems(
             context,
@@ -208,34 +238,12 @@ class ProxyCard extends ConsumerWidget {
             pinned: pinned,
             addable: _isAddableToLocal(proxy, isCustomProfile: isCustomProfile),
           ),
-          child: Card(
-            radius: AppCorner.lg,
-            enterActionsOnRight: true,
-            key: key,
-            fill: nestedFill,
-            onPressed: () => _handleSelect(ref),
-            isSelected: inUse,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
-                  children: [
-                    Expanded(child: proxyNameText),
-                    if (pinned)
-                      SelectionBadge(glyph: Glyphs.pin, tonal: !inUse)
-                    else if (inUse)
-                      const SelectionBadge(),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                details,
-              ],
-            ),
-          ),
+          child: useBackdrop
+              ? AppCardBackdrop(
+                  borderRadius: AppRadius.all(AppCorner.lg),
+                  child: card,
+                )
+              : card,
         );
       },
     );

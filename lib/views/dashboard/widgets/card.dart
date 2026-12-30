@@ -53,7 +53,7 @@ class DashboardCard extends StatelessWidget {
     final radius = dashboardCardRadius(density);
     final borderRadius = AppRadius.all(radius);
     final shape = AppShape.all(radius);
-    final mode = CardModeScope.of(context);
+    final mode = effectiveCardModeOf(context);
     final content = RepaintBoundary(
       child: Padding(
         padding: padding ?? dashboardCardPadding(density),

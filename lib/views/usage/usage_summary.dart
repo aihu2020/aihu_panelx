@@ -76,10 +76,18 @@ class UsageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      shape: AppShape.all(AppCorner.listGroup),
+    final mode = effectiveCardModeOf(context);
+    if (mode == CardMode.original) {
+      return Card(
+        shape: AppShape.all(AppCorner.listGroup),
+        padding: padding,
+        child: child,
+      );
+    }
+    return AppCardBackdrop(
+      borderRadius: AppRadius.all(AppCorner.listGroup),
       padding: padding,
-      child: child,
+      child: SurfaceScope(level: SurfaceLevel.card, child: child),
     );
   }
 }

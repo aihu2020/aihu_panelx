@@ -289,17 +289,20 @@ class ListItem<T> extends StatelessWidget {
   Future<void> _editInput(BuildContext context, _InputAction input) async {
     final value = await showFloatingDialog<String>(
       context: Navigator.of(context, rootNavigator: true).context,
-      child: InputDialog(
-        title: input.title,
-        value: input.value,
-        suffixText: input.suffixText,
-        hintText: input.hintText,
-        resetValue: input.resetValue,
-        inputFormatters: input.maxLength == null
-            ? null
-            : [LengthLimitingTextInputFormatter(input.maxLength)],
-        keyboardType: input.keyboardType,
-        validator: input.validator,
+      child: LiquidGlassScope(
+        enabled: false,
+        child: InputDialog(
+          title: input.title,
+          value: input.value,
+          suffixText: input.suffixText,
+          hintText: input.hintText,
+          resetValue: input.resetValue,
+          inputFormatters: input.maxLength == null
+              ? null
+              : [LengthLimitingTextInputFormatter(input.maxLength)],
+          keyboardType: input.keyboardType,
+          validator: input.validator,
+        ),
       ),
     );
     input.onChanged(value);

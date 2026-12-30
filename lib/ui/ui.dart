@@ -1,4 +1,5 @@
-export 'package:prism_ui/prism_ui.dart' hide generateGroup, generateSection;
+export 'package:prism_ui/prism_ui.dart'
+    hide generateGroup, generateSection, generateSliverSection;
 
 export 'background.dart';
 export 'card_mode.dart';

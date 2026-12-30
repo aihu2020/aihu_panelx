@@ -179,7 +179,10 @@ class RecordMinuteList<T> extends StatelessWidget {
                   key: rows.keyOf(item),
                   child: ItemPositionProvider(
                     position: position,
-                    child: itemBuilder(item),
+                    child: AppListItemBackdrop(
+                      position: position,
+                      child: itemBuilder(item),
+                    ),
                   ),
                 ),
               },

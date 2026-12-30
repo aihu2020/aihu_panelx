@@ -165,46 +165,53 @@ class _PickerButton extends StatelessWidget {
     final detail = this.detail;
     return PopupAnchor(
       placement: PopupPlacement.overAnchorStart,
-      targetBuilder: (open) => SizedBox(
-        height: TonalButtonSize.section.button,
-        child: Semantics(
-          label: semanticsLabel,
-          child: Card(
-            shape: AppShape.full,
-            padding: const EdgeInsetsDirectional.only(
-              start: 14,
-              end: 10,
-            ).resolve(Directionality.of(context)),
-            onPressed: open,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 6,
-              children: [
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.subheadline
-                        .of(context, emphasized: true)
-                        .copyWith(color: context.colorScheme.onSurface),
-                  ),
+      targetBuilder: (open) {
+        final useBackdrop = effectiveCardModeOf(context) != CardMode.original;
+        final card = Card(
+          fill: useBackdrop ? Colors.transparent : null,
+          shape: AppShape.full,
+          padding: const EdgeInsetsDirectional.only(
+            start: 14,
+            end: 10,
+          ).resolve(Directionality.of(context)),
+          onPressed: open,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.subheadline
+                      .of(context, emphasized: true)
+                      .copyWith(color: context.colorScheme.onSurface),
                 ),
-                if (detail != null)
-                  Text(
-                    detail,
-                    maxLines: 1,
-                    style: AppTextStyle.subheadline
-                        .of(context)
-                        .toTabular
-                        .copyWith(color: secondary),
-                  ),
-                GlyphIcon(AppGlyphs.picker, size: 16, color: secondary),
-              ],
-            ),
+              ),
+              if (detail != null)
+                Text(
+                  detail,
+                  maxLines: 1,
+                  style: AppTextStyle.subheadline
+                      .of(context)
+                      .toTabular
+                      .copyWith(color: secondary),
+                ),
+              GlyphIcon(AppGlyphs.picker, size: 16, color: secondary),
+            ],
           ),
-        ),
-      ),
+        );
+        return SizedBox(
+          height: TonalButtonSize.section.button,
+          child: Semantics(
+            label: semanticsLabel,
+            child: useBackdrop
+                ? AppCardBackdrop(borderRadius: AppRadius.full, child: card)
+                : card,
+          ),
+        );
+      },
       popupBuilder: (_) => ListenableBuilder(
         listenable: menu,
         builder: (_, _) => PopupMenu(items: items()),

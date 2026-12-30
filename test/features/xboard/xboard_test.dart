@@ -136,6 +136,12 @@ void main() {
         normalizeMarkdownSource('## Title\r\n- item 1\r\n- item 2'),
         '## Title\n- item 1\n- item 2',
       );
+      expect(
+        normalizeMarkdownSource(
+          '<h3>Notice</h3><p><b>Bold</b> and <a href="https://example.com">link</a></p>',
+        ),
+        '### Notice\n**Bold** and [link](https://example.com)',
+      );
     });
   });
 }

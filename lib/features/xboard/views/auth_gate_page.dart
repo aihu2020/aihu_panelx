@@ -16,7 +16,7 @@ enum _AuthMode { login, register, forget }
 Future<void> showXboardAuthModal(BuildContext context) {
   return showFloatingDialog<void>(
     context: context,
-    child: const _XboardAuthModal(),
+    child: const LiquidGlassScope(enabled: false, child: _XboardAuthModal()),
   );
 }
 
@@ -548,7 +548,9 @@ class _XboardAuthContentState extends ConsumerState<_XboardAuthContent> {
       return Container(
         padding: const EdgeInsets.all(20),
         decoration: ShapeDecoration(
-          color: SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme),
+          color: SurfaceLevel.floatingOf(
+            colorScheme,
+          ).colorOf(colorScheme).withValues(alpha: 1.0),
           shape: AppShape.all(AppCorner.xl),
           shadows: [
             BoxShadow(
